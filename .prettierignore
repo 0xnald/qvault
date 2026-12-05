@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+node_modules
+.next
+research/vendor
+elysium-docs.html
+packages/contracts/out
+packages/contracts/cache

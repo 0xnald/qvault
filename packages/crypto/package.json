@@ -1,0 +1,1 @@
+{"name":"@qvault/crypto","private":true,"type":"module","exports":"./src/index.ts","dependencies":{"@noble/post-quantum":"0.7.1","@noble/hashes":"^2.0.1","zod":"^4.1.13"}}
