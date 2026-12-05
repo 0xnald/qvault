@@ -1,0 +1,26 @@
+{
+  "runtime": "v22.11.0",
+  "platform": "win32",
+  "library": "@noble/post-quantum 0.7.1",
+  "method": "Single cold local sample; not a statistical benchmark or onchain measurement",
+  "results": [
+    {
+      "algorithm": "ML-DSA-65",
+      "publicKeyBytes": 1952,
+      "signatureBytes": 3309,
+      "keygenMs": 47.85050000000001,
+      "signMs": 42.01080000000002,
+      "verifyMs": 6.034200000000055,
+      "onchainGas": null
+    },
+    {
+      "algorithm": "SLH-DSA-SHA2-128s",
+      "publicKeyBytes": 32,
+      "signatureBytes": 7856,
+      "keygenMs": 469.80420000000004,
+      "signMs": 3092.3709,
+      "verifyMs": 5.315700000000106,
+      "onchainGas": null
+    }
+  ]
+}

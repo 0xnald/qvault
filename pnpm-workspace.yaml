@@ -1,6 +1,9 @@
 packages:
   - apps/*
   - packages/*
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
+allowBuilds:
+  bufferutil: false
+  esbuild: true
+  keccak: false
+  utf-8-validate: false
+  sharp: true

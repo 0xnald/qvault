@@ -1,0 +1,41 @@
+name: QVault prototype checks
+on:
+  pull_request:
+  push:
+    branches: [main, 'codex/**']
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-report
+          path: playwright-report
+          retention-days: 7
+  verifier-research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - run: git clone https://github.com/fireblocks-labs/evm-ml-dsa-verifier.git research/vendor/evm-ml-dsa-verifier
+      - run: git -C research/vendor/evm-ml-dsa-verifier checkout cca262b537a5ac2ee55efb427e5c61de0308e566
+      - run: python3 research/prepare_benchmark.py
+      - run: forge test --root research --gas-report -vv
+      - run: forge build --root packages/contracts

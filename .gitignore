@@ -11,3 +11,4 @@ test-results/
 *.qvault
 elysium-docs.html
 research/vendor/
+__pycache__/

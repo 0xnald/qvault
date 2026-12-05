@@ -1,0 +1,15 @@
+{
+  "chainId": 99901,
+  "network": "Elysium Mainnet",
+  "status": "blocked-research-only",
+  "factory": null,
+  "verifier": null,
+  "deploymentBlock": null,
+  "verifierCommit": null,
+  "auditReport": null,
+  "humanAuthorization": null,
+  "compiler": null,
+  "runtimeCodeHashes": {},
+  "transactionHashes": [],
+  "supportedTokens": []
+}

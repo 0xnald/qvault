@@ -1,0 +1,52 @@
+Compiling 1 files with Solc 0.8.30
+Solc 0.8.30 finished in 16.55s
+Compiler run successful!
+
+Ran 20 tests for bench/Verifier.t.sol:VerifierResearchTest
+[PASS] testAcvp0() (gas: 99434937)
+[PASS] testAcvp1() (gas: 99646923)
+[PASS] testAcvp10() (gas: 97302954)
+[PASS] testAcvp11() (gas: 98324361)
+[PASS] testAcvp12() (gas: 95965525)
+[PASS] testAcvp13() (gas: 98109045)
+[PASS] testAcvp14() (gas: 98110229)
+[PASS] testAcvp15() (gas: 98072237)
+Logs:
+  ACVP accepted case index / gas 15 2141659
+
+[PASS] testAcvp16() (gas: 98754268)
+Logs:
+  ACVP accepted case index / gas 16 2804429
+
+[PASS] testAcvp17() (gas: 98157605)
+Logs:
+  ACVP accepted case index / gas 17 2224564
+
+[PASS] testAcvp2() (gas: 97901507)
+[PASS] testAcvp3() (gas: 99476066)
+[PASS] testAcvp4() (gas: 98281167)
+[PASS] testAcvp5() (gas: 99690323)
+[PASS] testAcvp6() (gas: 95975642)
+[PASS] testAcvp7() (gas: 97472828)
+[PASS] testAcvp8() (gas: 95922356)
+[PASS] testAcvp9() (gas: 98624020)
+[PASS] testFuzzRejectWrongSizedKey(address,bytes) (runs: 256, μ: 18335, ~: 18331)
+[PASS] testRejectMissingKeyAndMalformedSignature() (gas: 11932)
+Suite result: ok. 20 passed; 0 failed; 0 skipped; finished in 1.10s (9.76s CPU time)
+
+╭-----------------------------------------------------------------------------+-----------------+--------+--------+---------+---------╮
+| vendor/evm-ml-dsa-verifier/src/MLDSA44Verifier.sol:MLDSA44Verifier Contract |                 |        |        |         |         |
++=====================================================================================================================================+
+| Deployment Cost                                                             | Deployment Size |        |        |         |         |
+|-----------------------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                                                     5175016 |           24284 |        |        |         |         |
+|-----------------------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+|                                                                             |                 |        |        |         |         |
+|-----------------------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+| Function Name                                                               | Min             | Avg    | Median | Max     | # Calls |
+|-----------------------------------------------------------------------------+-----------------+--------+--------+---------+---------|
+| verify                                                                      |            3287 | 143973 |   5928 | 3710513 |     276 |
+╰-----------------------------------------------------------------------------+-----------------+--------+--------+---------+---------╯
+
+
+Ran 1 test suite in 1.25s (1.10s CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)
