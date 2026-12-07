@@ -6,7 +6,7 @@
   "helper": "0xa035f8dc01c1e5e6c428a48f5ad8afd3572f6eb1",
   "factory": "0xd96d181d60af3227885c68a25099072f7fd60a3d",
   "verifier": "0xcc3f911efc729d89ed3c3b708eb87db32f58f5ab",
-  "deploymentBlock": null,
+  "deploymentBlock": 19580599,
   "verifierCommit": "cca262b537a5ac2ee55efb427e5c61de0308e566",
   "auditReport": null,
   "humanAuthorization": "User confirmed mainnet deployment in browser wallet on 2026-12-07",

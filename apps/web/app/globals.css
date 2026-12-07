@@ -2192,10 +2192,6 @@ kbd {
   font-size: 20px;
   font-weight: 500;
 }
-.live-signals small {
-  color: var(--muted);
-  font-size: 10px;
-}
 .story-section {
   padding-block: 130px;
 }
