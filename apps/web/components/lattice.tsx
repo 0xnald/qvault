@@ -1,48 +1,172 @@
-export function Lattice() {
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+type Point = { x: number; y: number; z: number; id: number };
+const points: Point[] = Array.from({ length: 27 }, (_, id) => ({
+  x: Math.floor(id / 9) - 1,
+  y: Math.floor((id % 9) / 3) - 1,
+  z: (id % 3) - 1,
+  id,
+}));
+function project({ x, y, z }: Point) {
+  const scale = 1 + z * 0.13;
+  return {
+    x: 300 + (x * 92 + z * 46) * scale,
+    y: 300 + (y * 92 - z * 42) * scale,
+  };
+}
+const edges = points.flatMap((a) =>
+  points
+    .filter(
+      (b) =>
+        b.id > a.id &&
+        Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.z - b.z) === 1,
+    )
+    .map((b) => [a, b] as const),
+);
+export function Lattice({ decorative = false }: { decorative?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(false);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setActive(entry.isIntersecting && !document.hidden),
+      { threshold: 0.05 },
+    );
+    const visibility = () =>
+      setActive(!document.hidden && element.getBoundingClientRect().bottom > 0);
+    observer.observe(element);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, []);
   return (
-    <svg
-      className="lattice"
-      viewBox="0 0 600 600"
-      fill="none"
-      aria-hidden="true"
+    <div
+      ref={ref}
+      className={"quantum-field" + (active ? " is-active" : "")}
+      onPointerMove={(event) => {
+        if (event.pointerType === "touch") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        setTilt({
+          x: ((event.clientY - box.top) / box.height - 0.5) * -8,
+          y: ((event.clientX - box.left) / box.width - 0.5) * 8,
+        });
+      }}
+      onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      style={{
+        transform:
+          "perspective(900px) rotateX(" +
+          tilt.x +
+          "deg) rotateY(" +
+          tilt.y +
+          "deg)",
+      }}
     >
-      <g stroke="currentColor">
-        {Array.from({ length: 13 }, (_, i) => {
-          const r = 55 + i * 16;
-          return (
-            <polygon
-              key={i}
-              opacity={0.95 - i * 0.055}
-              strokeWidth={i === 0 ? 2 : 0.65}
-              points={Array.from({ length: 6 }, (_, j) => {
-                const a = ((j * 60 - 30) * Math.PI) / 180;
-                return `${300 + r * Math.cos(a)},${300 + r * Math.sin(a)}`;
-              }).join(" ")}
-            />
-          );
-        })}
-        {Array.from({ length: 24 }, (_, i) => {
-          const a = (i * Math.PI) / 12;
-          return (
-            <path
-              key={i}
-              opacity=".24"
-              d={`M${300 + 55 * Math.cos(a)} ${300 + 55 * Math.sin(a)} L${300 + 247 * Math.cos(a)} ${300 + 247 * Math.sin(a)}`}
-            />
-          );
-        })}
-      </g>
-      <g fill="currentColor">
-        <circle cx="300" cy="53" r="3" />
-        <circle cx="514" cy="423" r="3" />
-        <circle cx="86" cy="423" r="3" />
-      </g>
-      <path
-        d="m300 263 24 14v46l-24 14-24-14v-46Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path d="m300 277 12 7v32l-12 7-12-7v-32Z" stroke="currentColor" />
-    </svg>
+      <svg
+        className="lattice"
+        viewBox="0 0 600 600"
+        fill="none"
+        role={decorative ? undefined : "img"}
+        aria-hidden={decorative ? true : undefined}
+        aria-label={
+          decorative
+            ? undefined
+            : "Illustrative three-dimensional cryptographic lattice, not a quantum computation"
+        }
+      >
+        <circle
+          cx="300"
+          cy="300"
+          r="256"
+          stroke="currentColor"
+          strokeOpacity=".09"
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r="195"
+          stroke="currentColor"
+          strokeOpacity=".11"
+          strokeDasharray="2 7"
+        />
+        <circle
+          cx="300"
+          cy="300"
+          r="126"
+          stroke="currentColor"
+          strokeOpacity=".1"
+        />
+        <g className="lattice-core">
+          {edges.map(([a, b]) => {
+            const p = project(a),
+              q = project(b);
+            return (
+              <line
+                key={a.id + "-" + b.id}
+                x1={p.x}
+                y1={p.y}
+                x2={q.x}
+                y2={q.y}
+                stroke="currentColor"
+                strokeOpacity={0.16 + (a.z + b.z + 2) * 0.075}
+                strokeWidth="1"
+              />
+            );
+          })}
+          {points.map((point) => {
+            const p = project(point);
+            return (
+              <g key={point.id}>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={point.z === 1 ? 4 : 2.8}
+                  fill="currentColor"
+                  fillOpacity={0.36 + (point.z + 1) * 0.23}
+                />
+                {point.id === 13 && (
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r="19"
+                    stroke="currentColor"
+                    strokeOpacity=".55"
+                  />
+                )}
+              </g>
+            );
+          })}
+        </g>
+        <path
+          d="M300 28v25M300 547v25M28 300h25M547 300h25"
+          stroke="currentColor"
+          strokeOpacity=".32"
+        />
+        <text
+          x="48"
+          y="72"
+          fill="currentColor"
+          fillOpacity=".5"
+          fontSize="8"
+          letterSpacing="2"
+        >
+          LATTICE / CONCEPTUAL MODEL
+        </text>
+        <text
+          x="420"
+          y="548"
+          fill="currentColor"
+          fillOpacity=".5"
+          fontSize="8"
+          letterSpacing="2"
+        >
+          ML-DSA-65 / LOCAL
+        </text>
+      </svg>
+    </div>
   );
 }

@@ -2,62 +2,67 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   ArrowRight,
-  KeyRound,
-  Wallet,
-  ScanLine,
   Check,
-  Minus,
+  KeyRound,
+  ShieldCheck,
 } from "lucide-react";
 import { Logo, Button } from "@qvault/ui";
 import { Lattice } from "../components/lattice";
 import { MarketTicker } from "../components/market-ticker";
+import { AuthorizationStory } from "../components/authorization-story";
+import { LiveSignals } from "../components/live-signals";
 export default function Landing() {
   return (
     <>
-      <nav className="marketing-nav wrap" aria-label="Main navigation">
-        <Link href="/" aria-label="QVault home">
-          <Logo />
-        </Link>
-        <div className="nav-links">
-          <a href="#how-it-works">How it works</a>
-          <a href="#security">Security</a>
-          <Link href="/docs">Documentation</Link>
-        </div>
-        <Button asChild variant="secondary">
-          <Link href="/app">
-            Launch App <ArrowUpRight size={16} />
+      <header className="marketing-header">
+        <nav className="marketing-nav wrap" aria-label="Main navigation">
+          <Link href="/" aria-label="QVault home">
+            <Logo />
           </Link>
-        </Button>
-      </nav>
+          <div className="nav-links">
+            <a href="#how-it-works">The model</a>
+            <a href="#security">Security</a>
+            <Link href="/app/lab">Quantum Lab</Link>
+            <Link href="/docs">Documentation</Link>
+          </div>
+          <Button asChild variant="secondary">
+            <Link href="/app">
+              Launch App <ArrowUpRight size={16} />
+            </Link>
+          </Button>
+        </nav>
+      </header>
       <MarketTicker />
       <main id="main">
-        <section className="hero wrap">
+        <section className="hero v2-hero wrap">
           <div className="hero-copy">
             <span className="eyebrow">
-              <span className="dot" /> BUILT FOR ELYSIUM
+              <span className="dot" /> POST-QUANTUM AUTHORIZATION / ELYSIUM
             </span>
             <h1>
               Your assets.
               <br />
-              Beyond the
-              <br />
-              <span>quantum threat.</span>
+              <span>
+                Beyond the
+                <br />
+                quantum threat.
+              </span>
             </h1>
             <p>
-              A separate key. A new approach to authorization.
-              <br className="desktop" /> Explore asset vaults designed to put
-              post-quantum signatures between your assets and a withdrawal.
+              A second key stands between your assets and a withdrawal. Explore
+              QVault's design for independent post-quantum authorization on
+              Elysium.
             </p>
             <div className="actions">
               <Button asChild>
                 <Link href="/app">
-                  Open QVault <ArrowUpRight size={18} />
+                  Open QVault <ArrowUpRight size={17} />
                 </Link>
               </Button>
               <Button asChild variant="ghost">
-                <a href="#how-it-works">
-                  How it works <ArrowRight size={17} />
-                </a>
+                <Link href="/app/lab">
+                  Enter Quantum Lab <ArrowRight size={17} />
+                </Link>
               </Button>
             </div>
             <div className="hero-note">
@@ -65,88 +70,48 @@ export default function Landing() {
               withdrawal access by waitlist
             </div>
           </div>
-          <div className="hero-art">
-            <Lattice />
-            <div className="art-caption">
-              <span>INDEPENDENT AUTHORIZATION</span>
-              <span className="mono">PQ / 001</span>
+          <div className="hero-art v2-hero-art">
+            <div className="hero-art-frame">
+              <Lattice />
+              <div className="art-caption">
+                <span>ILLUSTRATIVE LATTICE MODEL</span>
+                <span className="mono">ML-DSA-65 / LOCAL</span>
+              </div>
             </div>
           </div>
         </section>
-        <div className="principles wrap">
-          <span>YOUR KEYS. YOUR CONTROL.</span>
-          <span>
-            <Check size={16} /> Separate authorization
-          </span>
-          <span>
-            <Check size={16} /> Private beta access
-          </span>
-          <span>
-            <Check size={16} /> Designed without an admin withdrawal path
-          </span>
-        </div>
-        <section className="section wrap" id="how-it-works">
+        <LiveSignals />
+        <section className="section wrap story-section" id="how-it-works">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">A DIFFERENT KIND OF VAULT</span>
+              <span className="eyebrow">01 / THE AUTHORIZATION PATH</span>
               <h2>
-                Familiar wallet.
-                <br />
-                Independent protection.
+                One wallet.
+                <br />A separate line of defense.
               </h2>
             </div>
             <p>
-              Keep the wallet you know. Add a separate cryptographic key
-              designed for a future in which conventional signatures may no
-              longer be enough.
+              Follow the exact boundary QVault aims to place between a
+              conventional wallet and a withdrawal.
             </p>
           </div>
-          <div className="three-grid">
-            {[
-              {
-                n: "01",
-                Icon: Wallet,
-                title: "Connect your wallet",
-                text: "Your existing wallet connects to Elysium and pays network fees. It does not become your vault’s withdrawal key.",
-              },
-              {
-                n: "02",
-                Icon: KeyRound,
-                title: "Create your second key",
-                text: "Generate a post-quantum key on your device. Encrypt a backup and prove you can restore it before going further.",
-              },
-              {
-                n: "03",
-                Icon: ScanLine,
-                title: "Authorize every withdrawal",
-                text: "The vault design calls for onchain verification of your post-quantum signature. Deposit and withdrawal access is currently by waitlist.",
-              },
-            ].map(({ n, Icon, title, text }) => (
-              <article className="step-card" key={n}>
-                <div className="row between">
-                  <Icon size={25} />
-                  <span className="mono muted">{n}</span>
-                </div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
+          <AuthorizationStory />
         </section>
         <section className="security-section" id="security">
-          <div className="wrap security-grid">
+          <div className="wrap security-grid v2-security-grid">
             <div>
-              <span className="eyebrow">SECURITY, WITHOUT THE SHORTCUTS</span>
+              <span className="eyebrow">02 / THE ARCHITECTURE</span>
               <h2>
-                A precise promise.
+                Precision over
                 <br />
-                An honest boundary.
+                <span className="cyan">promises.</span>
               </h2>
               <p>
-                Sufficiently capable quantum computers could threaten
-                conventional elliptic-curve signatures. QVault is designed
-                around a separate withdrawal policy using standardized
-                post-quantum signatures.
+                A conventional wallet connects and pays gas. A separate
+                ML-DSA-65 key authorizes a specific vault withdrawal. The
+                onchain verifier, replay policy and token interactions still
+                require feasibility and independent review before custody can
+                open.
               </p>
               <Button asChild variant="secondary">
                 <Link href="/docs">
@@ -154,53 +119,57 @@ export default function Landing() {
                 </Link>
               </Button>
             </div>
-            <div className="boundary-card">
-              <div className="boundary-title">What the design protects</div>
-              <p>
-                <Check /> Withdrawal authorization independent of the connected
-                wallet
-              </p>
-              <p>
-                <Check /> Exact recipient, asset, amount and replay protection
-              </p>
-              <div className="boundary-title muted">What it cannot promise</div>
-              <p>
-                <Minus /> Quantum immunity for Elysium, bridges or token
-                contracts
-              </p>
-              <p>
-                <Minus /> Protection from a compromised device or a lost private
-                key
-              </p>
-              <div className="notice">
-                Deposit and withdrawal access is limited during private beta. Do
-                not send funds to a QVault address.
+            <div className="architecture-board">
+              <div>
+                <KeyRound size={20} />
+                <span>01 / WALLET</span>
+                <strong>Connection & gas</strong>
               </div>
+              <ArrowRight size={18} />
+              <div>
+                <ShieldCheck size={20} />
+                <span>02 / SECOND KEY</span>
+                <strong>ML-DSA-65 authorization</strong>
+              </div>
+              <ArrowRight size={18} />
+              <div>
+                <Check size={20} />
+                <span>03 / VERIFIER</span>
+                <strong>Onchain gate, pending review</strong>
+              </div>
+              <p>
+                Conceptual design. No custody contracts or verifier are
+                deployed.
+              </p>
             </div>
           </div>
         </section>
         <section className="section wrap faq">
           <div>
-            <span className="eyebrow">GOOD QUESTIONS</span>
-            <h2>Clarity comes first.</h2>
+            <span className="eyebrow">03 / CLEAR BOUNDARIES</span>
+            <h2>
+              Know what
+              <br />
+              is live today.
+            </h2>
           </div>
           <div>
             {[
               [
                 "Can I deposit assets today?",
-                "Not through the public app. Deposit and withdrawal access is currently waitlisted. You can connect a wallet and try local key creation and encrypted backup while access opens.",
+                "Public deposit and withdrawal access is waitlisted. You can connect a wallet and try local key creation and encrypted backup while access opens.",
               ],
               [
-                "Does this make my wallet quantum-resistant?",
-                "No. The design adds post-quantum authorization to a vault’s withdrawal policy. Your conventional wallet, the underlying chain, bridges and destination addresses retain their own security assumptions.",
+                "Does this make my wallet quantum resistant?",
+                "No. The design adds separate post-quantum authorization to a future vault withdrawal policy. The wallet, chain, bridges and destinations retain their own security assumptions.",
               ],
               [
                 "What happens if I lose my key?",
-                "Without a usable backup and its password, you may permanently lose access to a future vault. There is no support reset, admin recovery or conventional-wallet bypass.",
+                "Without a usable backup and password, you may permanently lose access to a future vault. There is no support reset, administrator recovery or conventional-wallet bypass.",
               ],
               [
-                "Which algorithms are being evaluated?",
-                "The current local key experience uses ML-DSA-65, a post-quantum digital signature standard. Vault access is separate from this local setup.",
+                "Which algorithms are available?",
+                "The local key experience uses ML-DSA-65, a standardized post-quantum digital signature. No onchain verifier or custody contract is deployed.",
               ],
             ].map(([q, a]) => (
               <details key={q}>
@@ -213,9 +182,17 @@ export default function Landing() {
             ))}
           </div>
         </section>
-        <section className="closing wrap">
-          <span className="eyebrow">LOOK AHEAD. STAY IN CONTROL.</span>
-          <h2>Your next layer starts here.</h2>
+        <section className="closing wrap v2-closing">
+          <span className="eyebrow">BEYOND THE QUANTUM THREAT</span>
+          <h2>
+            Explore the next
+            <br />
+            authorization layer.
+          </h2>
+          <p>
+            Connect, learn and test a local second key. Vault access remains
+            private beta.
+          </p>
           <Button asChild>
             <Link href="/app">
               Explore QVault <ArrowUpRight size={18} />
@@ -229,6 +206,7 @@ export default function Landing() {
         </Link>
         <span>Beyond the quantum threat.</span>
         <div>
+          <Link href="/app/lab">Quantum Lab</Link>
           <Link href="/docs">Documentation</Link>
         </div>
       </footer>

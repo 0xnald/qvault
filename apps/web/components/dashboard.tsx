@@ -17,111 +17,157 @@ import { Onboarding } from "./onboarding";
 import { useKeys } from "./key-context";
 import { CustodyDialog } from "./custody-dialog";
 import { useMarkets, formatUsd } from "./market-ticker";
-export function WalletBalance() {
+import { NetworkTelemetry } from "./network-telemetry";
+import { MarketChart } from "./market-chart";
+
+function WalletGas({ hypeUsd }: { hypeUsd: number | null }) {
   const { address } = useAccount();
   const balance = useBalance({
     address,
     chainId: 99901,
     query: { enabled: !!address },
   });
-  if (!address) return <span className="muted">Connect wallet to read</span>;
+  if (!address)
+    return <p>Connect a wallet to read its live Elysium gas balance.</p>;
   if (balance.isPending)
     return <span className="skeleton" aria-label="Reading wallet balance" />;
   if (balance.isError)
     return (
-      <span className="wallet-error">
-        <span className="error">Balance unavailable. </span>
+      <p className="error">
+        Balance unavailable.{" "}
         <button className="inline-link" onClick={() => balance.refetch()}>
           Retry
         </button>
-      </span>
+      </p>
     );
+  if (!balance.data) return <p>Balance unavailable.</p>;
+  const amount = Number(formatEther(balance.data.value));
   return (
-    <span className="mono">
-      {balance.data ? `${formatEther(balance.data.value)} HYPE` : "Unavailable"}
-    </span>
+    <>
+      <strong className="wallet-gas-value mono">
+        {amount.toLocaleString(undefined, { maximumFractionDigits: 5 })} HYPE
+      </strong>
+      <p>
+        {hypeUsd === null
+          ? "USD reference unavailable"
+          : "≈ " +
+            formatUsd(amount * hypeUsd) +
+            " at the current reference price"}
+      </p>
+    </>
   );
 }
 export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
   const { fingerprint, restored } = useKeys();
-  const market = useMarkets();
+  const market = useMarkets(true);
+  const hypePrice =
+    market.assets.find((item) => item.symbol === "HYPE")?.priceUsd ?? null;
   return (
     <>
-      <div className="page-title">
+      <div className="page-title v2-page-title">
         <div>
+          <span className="eyebrow">ELYSIUM / PRIVATE BETA</span>
           <h1>{vaultPage ? "My vault" : "Your vault, at a glance."}</h1>
           <p>
             {vaultPage
               ? "Your assets and authorization, in one place."
-              : "A little foresight. A new layer of control."}
+              : "A precise view of your access, your key and the market."}
           </p>
         </div>
         <span className="status-tag">
           <span className="dot" /> Private beta
         </span>
       </div>
-      <div className="dashboard-grid">
-        <section className="panel balance-panel">
+      <div className="dashboard-grid v2-dashboard-grid">
+        <section className="panel balance-panel valuation-panel">
           <div className="balance-art">
-            <Lattice />
+            <Lattice decorative />
           </div>
-          <div>
-            <div className="balance-label">
-              Vault balance <Info size={13} />
+          <div className="valuation-topline">
+            <span className="eyebrow">01 / VAULT POSITION</span>
+            <span className="status-tag">WAITLIST ACCESS</span>
+          </div>
+          <div className="balance-label">
+            Total vault valuation <Info size={13} />
+          </div>
+          <div className="balance-value mono">
+            — <small>USD</small>
+          </div>
+          <div className="balance-sub">
+            No vault is deployed or connected to this public beta. Portfolio
+            value and 24-hour movement require verified onchain holdings.
+          </div>
+          <div className="actions">
+            <CustodyDialog action="Deposit">
+              <Button>
+                <ArrowDownLeft size={16} /> Deposit
+              </Button>
+            </CustodyDialog>
+            <CustodyDialog action="Withdraw">
+              <Button variant="secondary">
+                <ArrowUpRight size={16} /> Withdraw
+              </Button>
+            </CustodyDialog>
+          </div>
+          <div className="valuation-footer">
+            <div>
+              <span>ASSET ALLOCATION</span>
+              <strong>Insufficient holdings data</strong>
             </div>
-            <div className="balance-value mono">
-              — <small>HYPE</small>
-            </div>
-            <div className="balance-sub">
-              Deposit and withdrawal access is currently by waitlist
-            </div>
-            <div className="actions">
-              <CustodyDialog action="Deposit">
-                <Button>
-                  <ArrowDownLeft size={16} /> Deposit
-                </Button>
-              </CustodyDialog>
-              <CustodyDialog action="Withdraw">
-                <Button variant="secondary">
-                  <ArrowUpRight size={16} /> Withdraw
-                </Button>
-              </CustodyDialog>
-            </div>
-            <div className="balance-footer">
-              <span>VAULT ADDRESS</span>
-              <span>Shared when access opens</span>
+            <div>
+              <span>PORTFOLIO HISTORY</span>
+              <strong>Snapshots begin when vault access opens</strong>
             </div>
           </div>
         </section>
-        <section className="panel panel-pad security-card">
-          <div className="security-icon">
-            <KeyRound size={22} />
+        <section className="panel panel-pad security-card v2-security-card">
+          <div className="row between">
+            <span className="eyebrow">02 / AUTHORIZATION</span>
+            <KeyRound size={19} className="muted" />
+          </div>
+          <div className="security-glyph">
+            <Lattice decorative />
           </div>
           <h2>
             {restored
-              ? "Recovery test complete"
+              ? "Recovery verified locally"
               : fingerprint
                 ? "Your local key is ready"
-                : "Your second key starts here."}
+                : "A second key for every withdrawal."}
           </h2>
           <p>
             {restored
-              ? "You restored your encrypted backup locally. Vault access is separate from this key setup."
-              : "Practice generating and backing up a post-quantum key, entirely on your device."}
+              ? "Your encrypted backup was restored and tested on this device."
+              : "Explore ML-DSA-65 key generation and encrypted backup in a local, disposable session."}
           </p>
           <div className="status-row">
-            <span>Vault authorization</span>
+            <span>Local key</span>
+            <span>
+              {fingerprint ? "Present this session" : "Not generated"}
+            </span>
+          </div>
+          <div className="status-row">
+            <span>Vault policy</span>
             <span>Access by waitlist</span>
           </div>
           <Onboarding />
+          <Link href="/app/lab" className="inline-link">
+            Explore Quantum Lab <ArrowRight size={14} />
+          </Link>
         </section>
-        <section className="panel">
+        <div className="span-all">
+          <MarketChart />
+        </div>
+        <section className="panel market-watch-panel">
           <div className="panel-title">
-            <h2>Market watchlist</h2>
+            <div>
+              <span className="eyebrow">03 / MARKET DATA</span>
+              <h2>Market watchlist</h2>
+            </div>
             <span className="market-updated">
-              {market.updatedAt
-                ? "Updated " + new Date(market.updatedAt).toLocaleTimeString()
-                : "Connecting to markets"}
+              {market.stale
+                ? "Data stale / unavailable"
+                : "Updated " + new Date(market.updatedAt!).toLocaleTimeString()}
             </span>
           </div>
           <div
@@ -159,7 +205,8 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
                           </div>
                         </td>
                         <td className="muted">
-                          {symbol === "MONTRA" ? "Montra" : "Global"}
+                          {asset?.source ??
+                            (symbol === "MONTRA" ? "Montra" : "Global")}
                         </td>
                         <td className="mono">
                           {asset ? formatUsd(asset.priceUsd) : "Loading…"}
@@ -187,36 +234,35 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
             </table>
           </div>
           <div className="table-note">
-            Live indicative prices from CoinGecko and Montra, refreshed every 30
-            seconds. Prices are separate from vault balances. Asset availability
-            is by waitlist.
+            Indicative prices only. Hyperliquid HYPE/USDC spot is converted
+            using the current USDC/USD quote. These are not executable Elysium
+            prices or vault balances.
           </div>
         </section>
-        <section className="panel panel-pad">
-          <div className="row between">
-            <h3 style={{ fontSize: 15 }}>Network gas balance</h3>
-            <Vault size={16} className="muted" />
-          </div>
-          <div style={{ margin: "24px 0 14px", fontSize: 15 }}>
-            <WalletBalance />
-          </div>
-          <p style={{ fontSize: 11 }}>
-            Your connected wallet’s live balance on Elysium. This is separate
-            from a vault balance.
-          </p>
-        </section>
-        <section className="panel span-all">
+        <div className="v2-side-stack">
+          <section className="panel panel-pad wallet-panel">
+            <div className="row between">
+              <span className="eyebrow">CONNECTED WALLET</span>
+              <Vault size={17} className="muted" />
+            </div>
+            <WalletGas hypeUsd={hypePrice} />
+            <p>Native gas balance on Elysium, separate from vault holdings.</p>
+          </section>
+          <NetworkTelemetry />
+        </div>
+        <section className="panel span-all activity-panel">
           <div className="panel-title">
-            <h2>Recent activity</h2>
+            <h2>Recent vault activity</h2>
             <Link href="/app/activity">
               View all <ArrowRight size={13} />
             </Link>
           </div>
           <div className="empty">
             <Activity size={26} />
-            <h3>Your story starts here.</h3>
+            <h3>History begins with access.</h3>
             <p>
-              Your QVault transactions will appear here when vault access opens.
+              Confirmed QVault transactions will appear here when vault
+              contracts and access are available.
             </p>
           </div>
         </section>

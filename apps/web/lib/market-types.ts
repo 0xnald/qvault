@@ -4,7 +4,7 @@ export interface MarketAsset {
   name: string;
   priceUsd: number | null;
   change24hPct: number | null;
-  source: "CoinGecko" | "Montra";
+  source: "CoinGecko" | "Montra" | "Hyperliquid";
 }
 export interface MontraMarket {
   address: string;
@@ -17,5 +17,6 @@ export interface MarketSnapshot {
   assets: MarketAsset[];
   topMarkets: MontraMarket[];
   updatedAt: string | null;
-  sources: { coingecko: boolean; montra: boolean };
+  hypeSpotCoin: string | null;
+  sources: { coingecko: boolean; montra: boolean; hyperliquid: boolean };
 }
