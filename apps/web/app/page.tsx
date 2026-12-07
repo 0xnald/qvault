@@ -208,6 +208,14 @@ export default function Landing() {
         <div>
           <Link href="/app/lab">Quantum Lab</Link>
           <Link href="/docs">Documentation</Link>
+          <a
+            href="https://x.com/qvault_bond"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="QVault official account on X (opens in a new tab)"
+          >
+            X <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </div>
       </footer>
     </>
