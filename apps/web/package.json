@@ -9,7 +9,7 @@
   "dependencies": {
     "@fontsource/dm-sans": "^5.2.8",
     "@fontsource/geist-mono": "^5.2.7",
-    "@hookform/resolvers": "^5.2.2",
+    "@hookform/resolvers": "^7.0.10",
     "@qvault/crypto": "workspace:*",
     "@qvault/sdk": "workspace:*",
     "@qvault/ui": "workspace:*",
