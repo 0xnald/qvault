@@ -1,35 +1,86 @@
 "use client";
 import Link from "next/link";
-import { KeyRound, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { KeyRound, ArrowRight, ShieldCheck, ShieldAlert } from "lucide-react";
 import { Button } from "@qvault/ui";
 import { useKeys } from "../../../components/key-context";
 import { Onboarding } from "../../../components/onboarding";
+import { NetworkTelemetry } from "../../../components/network-telemetry";
+const pipeline = [
+  "Withdrawal request",
+  "Message construction",
+  "Local signing",
+  "Onchain verification",
+  "Execution",
+];
 export default function Page() {
   const keys = useKeys();
+  const [copyStatus, setCopyStatus] = useState("Copy");
   return (
     <>
-      <div className="page-title">
+      <div className="page-title v2-page-title">
         <div>
+          <span className="eyebrow">CRYPTOGRAPHIC CONTROL CENTER</span>
           <h1>Security, in plain sight.</h1>
-          <p>Understand your key, backup, and vault access.</p>
+          <p>
+            Live local key state, verified network data, and explicit custody
+            boundaries.
+          </p>
         </div>
-        <KeyRound className="muted" size={22} />
+        <KeyRound className="muted" size={24} />
       </div>
-      <div className="section-stack">
+      <div className="security-layout">
         <section className="panel panel-pad">
           <div className="row between">
-            <h2 style={{ fontSize: 20 }}>Authorization overview</h2>
-            <span className="status-tag">Private beta</span>
+            <span className="eyebrow">AUTHORIZATION / CURRENT STATE</span>
+            <span className="status-tag">PRIVATE BETA</span>
           </div>
-          <dl className="detail-list">
+          <h2 className="security-lead">A separate key is the policy.</h2>
+          <p>
+            Local ML-DSA-65 key generation and backup are available. Vault
+            execution is waitlisted and no onchain verifier or custody contract
+            is deployed.
+          </p>
+          <dl className="detail-list security-details">
             <div>
-              <dt>Local key algorithm</dt>
-              <dd className="mono">ML-DSA-65 · FIPS 204</dd>
+              <dt>Deployed signature algorithm</dt>
+              <dd>None — no deployed verifier</dd>
+            </div>
+            <div>
+              <dt>Local demonstration algorithm</dt>
+              <dd>ML-DSA-65 · FIPS 204</dd>
             </div>
             <div>
               <dt>Public key fingerprint (SHA-256)</dt>
-              <dd className="mono">
+              <dd className="mono break">
                 {keys.fingerprint ?? "No key in this session"}
+                {keys.fingerprint && (
+                  <button
+                    className="inline-link fingerprint-copy"
+                    onClick={() =>
+                      navigator.clipboard
+                        .writeText(keys.fingerprint!)
+                        .then(() => setCopyStatus("Copied"))
+                        .catch(() => setCopyStatus("Copy unavailable"))
+                    }
+                  >
+                    {copyStatus}
+                  </button>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt>Vault contract address</dt>
+              <dd>Not deployed</dd>
+            </div>
+            <div>
+              <dt>Verifier contract address</dt>
+              <dd>Not deployed</dd>
+            </div>
+            <div>
+              <dt>Authorization policy</dt>
+              <dd>
+                Separate post-quantum signature required by intended design
               </dd>
             </div>
             <div>
@@ -43,8 +94,12 @@ export default function Page() {
               </dd>
             </div>
             <div>
-              <dt>Vault access</dt>
-              <dd>Available by waitlist</dd>
+              <dt>Contract source verification</dt>
+              <dd>Not applicable — no deployed contracts</dd>
+            </div>
+            <div>
+              <dt>Independent audit</dt>
+              <dd>Not completed</dd>
             </div>
           </dl>
           <div className="actions">
@@ -56,34 +111,61 @@ export default function Page() {
             )}
           </div>
         </section>
-        <div className="info-grid">
+        <div className="v2-side-stack">
+          <NetworkTelemetry />
           <section className="panel panel-pad">
-            <h2>Your key, your responsibility.</h2>
+            <span className="eyebrow">VERIFICATION EVENTS</span>
+            <h2>Nothing to report yet.</h2>
             <p>
-              Your private key stays in this browser session. The encrypted
-              export is the only recovery artifact. Keep its password separate.
-              No wallet signature, administrator or support team can bypass
-              post-quantum authorization in the intended design.
+              No onchain verifier is deployed, so there are no QVault
+              verification events or transaction confirmations to show.
             </p>
-          </section>
-          <section className="panel panel-pad">
-            <h2>Protection has boundaries.</h2>
-            <p>
-              A vault policy cannot make Elysium, bridges, token contracts, your
-              device or a destination wallet universally quantum-resistant. A
-              conventional destination may not have equivalent withdrawal
-              protection.
-            </p>
-            <Link href="/docs" className="inline-link">
-              Read the threat model <ArrowUpRight size={14} />
+            <Link href="/app/lab" className="inline-link">
+              Try a local demonstration <ArrowRight size={14} />
             </Link>
           </section>
         </div>
-        <div className="notice">
-          This local key setup does not hold assets or open deposit and
-          withdrawal access. Key rotation and third-party recovery are not
-          available here.
-        </div>
+        <section className="panel panel-pad span-all">
+          <span className="eyebrow">INTENDED WITHDRAWAL PIPELINE</span>
+          <h2 className="pipeline-heading">
+            Five checks. One deliberate path.
+          </h2>
+          <ol className="authorization-pipeline">
+            {pipeline.map((step, i) => (
+              <li key={step}>
+                <span className="mono">0{i + 1}</span>
+                <strong>{step}</strong>
+                <small>Waitlisted</small>
+              </li>
+            ))}
+          </ol>
+          <p>
+            This pipeline is architectural. It will show transaction progress
+            only after an audited verifier and vault are deployed and public
+            access is enabled.
+          </p>
+        </section>
+        <section className="panel panel-pad span-all">
+          <div className="row">
+            <ShieldCheck size={19} />
+            <span className="eyebrow">SECURITY ASSUMPTIONS</span>
+          </div>
+          <div className="security-assumptions">
+            <p>
+              <ShieldAlert size={17} /> This local key setup does not hold
+              assets. The proposed policy does not make Elysium, bridges,
+              tokens, devices or destination wallets quantum resistant.
+            </p>
+            <p>
+              <ShieldAlert size={17} /> Lost backups or passwords could
+              permanently prevent access to a future vault. No administrator
+              recovery or wallet-only bypass is intended.
+            </p>
+          </div>
+          <Link href="/docs" className="inline-link">
+            Read the architecture and threat model <ArrowRight size={14} />
+          </Link>
+        </section>
       </div>
     </>
   );

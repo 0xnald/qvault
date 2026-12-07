@@ -43,6 +43,9 @@ export function CustodyDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog-content">
+          <div className="access-kicker mono">
+            {"PRIVATE BETA / " + action.toUpperCase() + " ACCESS"}
+          </div>
           <div className="security-icon">
             <Mail />
           </div>
@@ -51,6 +54,27 @@ export function CustodyDialog({
             {action} is not yet available to the public. Join the waitlist to be
             notified when access opens.
           </Dialog.Description>
+          <div className="access-preview">
+            <span className="eyebrow">
+              {action === "Withdraw" ? "INTENDED AUTHORIZATION" : "ACCESS PATH"}
+            </span>
+            <div className="access-preview-steps">
+              {(action === "Withdraw"
+                ? ["Request", "Local ML-DSA sign", "Onchain verify"]
+                : ["Join waitlist", "Private beta access", "Open deposit"]
+              ).map((step, index) => (
+                <span key={step}>
+                  <b className="mono">{"0" + (index + 1)}</b>
+                  {step}
+                </span>
+              ))}
+            </div>
+            <small>
+              {action === "Withdraw"
+                ? "This is an architectural preview. No withdrawal transaction or signing is available in the public beta."
+                : "No deposit address, asset balance or gas estimate is available in the public beta."}
+            </small>
+          </div>
           <Dialog.Close className="dialog-close" aria-label="Close">
             <X size={18} />
           </Dialog.Close>
