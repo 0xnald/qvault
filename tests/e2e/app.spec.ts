@@ -1,17 +1,16 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("public pages show private beta access without repo or deployment status", async ({
+test("public pages keep private beta gates and show truthful security status", async ({
   page,
 }) => {
   for (const path of ["/", "/docs", "/app", "/app/security", "/app/activity"]) {
     await page.goto(path);
     await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
-    const text = await page.locator("body").innerText();
-    expect(text).not.toMatch(
-      /not deployed|no deployed vault|prototype|research preview|not audited/i,
-    );
   }
+  await page.goto("/app/security");
+  await expect(page.getByText("Vault contract address")).toBeVisible();
+  await expect(page.getByText("Not deployed").first()).toBeVisible();
   await page.goto("/docs");
   await expect(
     page.getByText(
@@ -43,7 +42,7 @@ test("landing, navigation, custody gates and accessibility", async ({
   await page.getByRole("button", { name: "Maybe later" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   for (const [name, title] of [
-    ["My vault", "My vault"],
+    ["Vaults", "My vault"],
     ["Security", "Security, in plain sight."],
     ["Activity", "Activity"],
     ["Settings", "Make yourself at home."],
@@ -53,7 +52,7 @@ test("landing, navigation, custody gates and accessibility", async ({
       .getByRole("link", { name, exact: true })
       .click();
     await expect(page).toHaveURL(
-      name === "My vault"
+      name === "Vaults"
         ? /\/app\/vault$/
         : new RegExp(`/app/${name.toLowerCase()}$`),
     );
@@ -86,7 +85,7 @@ test("deposit and withdrawal submit email inside QVault", async ({ page }) => {
       .getByRole("textbox", { name: "Email address" })
       .fill("person@example.com");
     await page.getByRole("button", { name: "Join the waitlist" }).click();
-    await expect(page.getByRole("status")).toContainText(
+    await expect(page.getByRole("dialog").getByRole("status")).toContainText(
       "You're on the waitlist",
     );
     await page.getByRole("button", { name: "Close" }).click();
