@@ -8,11 +8,18 @@ const points: Point[] = Array.from({ length: 27 }, (_, id) => ({
   z: (id % 3) - 1,
   id,
 }));
-function project({ x, y, z }: Point) {
-  const scale = 1 + z * 0.13;
+function project({ x, y, z }: Point, angle: number) {
+  const yaw = angle;
+  const pitch = -0.28 + Math.sin(angle * 0.6) * 0.12;
+  const rotatedX = x * Math.cos(yaw) + z * Math.sin(yaw);
+  const rotatedZ = z * Math.cos(yaw) - x * Math.sin(yaw);
+  const rotatedY = y * Math.cos(pitch) - rotatedZ * Math.sin(pitch);
+  const depth = y * Math.sin(pitch) + rotatedZ * Math.cos(pitch);
+  const scale = 1 + depth * 0.13;
   return {
-    x: 300 + (x * 92 + z * 46) * scale,
-    y: 300 + (y * 92 - z * 42) * scale,
+    x: 300 + rotatedX * 92 * scale,
+    y: 300 + rotatedY * 92 * scale,
+    depth,
   };
 }
 const edges = points.flatMap((a) =>
@@ -28,6 +35,7 @@ export function Lattice({ decorative = false }: { decorative?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [angle, setAngle] = useState(-0.42);
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -44,6 +52,26 @@ export function Lattice({ decorative = false }: { decorative?: boolean }) {
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);
+  useEffect(() => {
+    if (!active) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMotion.matches) return;
+    let frame = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (now - last >= 32) {
+        setAngle((current) => current + ((now - last || 32) / 1000) * 0.32);
+        last = now;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame((now) => {
+      last = now;
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
+  const projected = points.map((point) => project(point, angle));
   return (
     <div
       ref={ref}
@@ -102,8 +130,8 @@ export function Lattice({ decorative = false }: { decorative?: boolean }) {
         />
         <g className="lattice-core">
           {edges.map(([a, b]) => {
-            const p = project(a),
-              q = project(b);
+            const p = projected[a.id],
+              q = projected[b.id];
             return (
               <line
                 key={a.id + "-" + b.id}
@@ -112,21 +140,21 @@ export function Lattice({ decorative = false }: { decorative?: boolean }) {
                 x2={q.x}
                 y2={q.y}
                 stroke="currentColor"
-                strokeOpacity={0.16 + (a.z + b.z + 2) * 0.075}
+                strokeOpacity={0.16 + (p.depth + q.depth + 2) * 0.075}
                 strokeWidth="1"
               />
             );
           })}
           {points.map((point) => {
-            const p = project(point);
+            const p = projected[point.id];
             return (
               <g key={point.id}>
                 <circle
                   cx={p.x}
                   cy={p.y}
-                  r={point.z === 1 ? 4 : 2.8}
+                  r={p.depth > 0.5 ? 4 : 2.8}
                   fill="currentColor"
-                  fillOpacity={0.36 + (point.z + 1) * 0.23}
+                  fillOpacity={0.36 + (p.depth + 1) * 0.23}
                 />
                 {point.id === 13 && (
                   <circle
