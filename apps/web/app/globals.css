@@ -1,20 +1,20 @@
 @import "tailwindcss";
 @theme {
-  --color-background: #04181c;
-  --color-surface: #0f2a30;
+  --color-background: #06090b;
+  --color-surface: #0c1519;
   --color-accent: #34b7dd;
   --font-sans: "DM Sans", sans-serif;
   --font-mono: "Geist Mono", monospace;
 }
 :root {
-  --bg: #04181c;
-  --surface: #0f2a30;
-  --secondary: #051d22;
-  --border: #163b44;
+  --bg: #06090b;
+  --surface: #0c1519;
+  --secondary: #080d10;
+  --border: #23363d;
   --accent: #34b7dd;
   --text: #f8f7f4;
-  --muted: #9bb5bb;
-  --soft: #93d9ee;
+  --muted: #90a7ad;
+  --soft: #a5dce9;
   color-scheme: dark;
 }
 * {
@@ -1284,8 +1284,8 @@ small {
 }
 body {
   background:
-    radial-gradient(ellipse at 75% 0%, #102b30 0, transparent 46%),
-    linear-gradient(145deg, #010809 0%, #04181c 48%, #01090b 100%);
+    radial-gradient(ellipse at 75% 0%, #102027 0, transparent 46%),
+    linear-gradient(145deg, #06090b 0%, #080d10 48%, #06090b 100%);
   min-width: 280px;
 }
 .theme-light body {
@@ -1419,3 +1419,10 @@ body {
 .theme-light .price-down {
   color: #982e3a;
 }
+
+/* V2 lattice: a light SVG model, paused when offscreen or inactive. */
+.quantum-field { width: 100%; transition: transform .5s ease; transform-style: preserve-3d; }
+.quantum-field .lattice { filter: drop-shadow(0 0 25px rgba(52,183,221,.09)); }
+.quantum-field.is-active .lattice-core { animation: lattice-drift 24s ease-in-out infinite alternate; transform-origin: center; }
+@keyframes lattice-drift { to { transform: rotate(8deg) scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .quantum-field { transform: none !important; } }
