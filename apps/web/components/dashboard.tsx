@@ -16,6 +16,7 @@ import { Lattice } from "./lattice";
 import { Onboarding } from "./onboarding";
 import { useKeys } from "./key-context";
 import { CustodyDialog } from "./custody-dialog";
+import { useMarkets, formatUsd } from "./market-ticker";
 export function WalletBalance() {
   const { address } = useAccount();
   const balance = useBalance({
@@ -43,6 +44,7 @@ export function WalletBalance() {
 }
 export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
   const { fingerprint, restored } = useKeys();
+  const market = useMarkets();
   return (
     <>
       <div className="page-title">
@@ -115,36 +117,79 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
         </section>
         <section className="panel">
           <div className="panel-title">
-            <h2>Assets</h2>
-            <span className="muted" style={{ fontSize: 10 }}>
-              ELYSIUM NETWORK
+            <h2>Market watchlist</h2>
+            <span className="market-updated">
+              {market.updatedAt
+                ? "Updated " + new Date(market.updatedAt).toLocaleTimeString()
+                : "Connecting to markets"}
             </span>
           </div>
-          <table className="asset-table">
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>Network</th>
-                <th>Vault balance</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <div className="row">
-                    <span className="asset-symbol">H</span>
-                    <span className="asset-name">
-                      HYPE<small>Native asset</small>
-                    </span>
-                  </div>
-                </td>
-                <td className="muted">Elysium</td>
-                <td className="mono">—</td>
-              </tr>
-            </tbody>
-          </table>
+          <div
+            className="asset-table-wrap"
+            role="region"
+            aria-label="Market watchlist table"
+            tabIndex={0}
+          >
+            <table className="asset-table">
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Market</th>
+                  <th>Price (USD)</th>
+                  <th>24h</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(["HYPE", "USDC", "ETH", "BTC", "MONTRA"] as const).map(
+                  (symbol) => {
+                    const asset = market.assets.find(
+                      (item) => item.symbol === symbol,
+                    );
+                    return (
+                      <tr key={symbol}>
+                        <td>
+                          <div className="row">
+                            <span className="asset-symbol">
+                              {symbol.slice(0, 1)}
+                            </span>
+                            <span className="asset-name">
+                              {symbol}
+                              <small>{asset?.name ?? symbol}</small>
+                            </span>
+                          </div>
+                        </td>
+                        <td className="muted">
+                          {symbol === "MONTRA" ? "Montra" : "Global"}
+                        </td>
+                        <td className="mono">
+                          {asset ? formatUsd(asset.priceUsd) : "Loading…"}
+                        </td>
+                        <td
+                          className={
+                            asset?.change24hPct == null
+                              ? "muted"
+                              : asset.change24hPct >= 0
+                                ? "price-up"
+                                : "price-down"
+                          }
+                        >
+                          {asset?.change24hPct == null
+                            ? "—"
+                            : (asset.change24hPct >= 0 ? "+" : "") +
+                              asset.change24hPct.toFixed(2) +
+                              "%"}
+                        </td>
+                      </tr>
+                    );
+                  },
+                )}
+              </tbody>
+            </table>
+          </div>
           <div className="table-note">
-            Supported assets will appear here as access opens.
+            Live indicative prices from CoinGecko and Montra, refreshed every 30
+            seconds. Prices are separate from vault balances. Asset availability
+            is by waitlist.
           </div>
         </section>
         <section className="panel panel-pad">

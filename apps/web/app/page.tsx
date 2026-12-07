@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Logo, Button } from "@qvault/ui";
 import { Lattice } from "../components/lattice";
+import { MarketTicker } from "../components/market-ticker";
 export default function Landing() {
   return (
     <>
@@ -28,6 +29,7 @@ export default function Landing() {
           </Link>
         </Button>
       </nav>
+      <MarketTicker />
       <main id="main">
         <section className="hero wrap">
           <div className="hero-copy">

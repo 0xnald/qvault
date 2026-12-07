@@ -1282,3 +1282,140 @@ small {
     scroll-behavior: auto !important;
   }
 }
+body {
+  background:
+    radial-gradient(ellipse at 75% 0%, #102b30 0, transparent 46%),
+    linear-gradient(145deg, #010809 0%, #04181c 48%, #01090b 100%);
+  min-width: 280px;
+}
+.theme-light body {
+  background: var(--bg);
+}
+.app-body {
+  min-width: 0;
+}
+.market-ticker {
+  display: flex;
+  align-items: center;
+  height: 43px;
+  overflow: hidden;
+  border-block: 1px solid var(--border);
+  background: rgba(0, 5, 7, 0.72);
+  color: var(--text);
+  font-size: 11px;
+}
+.theme-light .market-ticker {
+  background: var(--surface);
+}
+.ticker-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  height: 100%;
+  padding: 0 17px;
+  border-right: 1px solid var(--border);
+  color: var(--soft);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #55d9a4;
+}
+.ticker-window {
+  overflow: hidden;
+  min-width: 0;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: market-scroll 55s linear infinite;
+}
+.ticker-group {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  padding-left: 32px;
+  white-space: nowrap;
+}
+.ticker-token {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.price-up {
+  color: #5bdab0;
+}
+.price-down {
+  color: #ff8e95;
+}
+@keyframes market-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.market-ticker:hover .ticker-track,
+.market-ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-unavailable {
+  padding: 0 17px;
+  color: var(--muted);
+}
+.market-updated {
+  font-size: 11px;
+  color: var(--muted);
+}
+.asset-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.asset-table {
+  min-width: 500px;
+}
+.asset-table th:last-child,
+.asset-table td:last-child {
+  text-align: right;
+}
+@media (max-width: 760px) {
+  .ticker-label {
+    padding-inline: 10px;
+    font-size: 8px;
+  }
+  .ticker-group {
+    gap: 20px;
+    padding-left: 20px;
+  }
+  .asset-table th:nth-child(2),
+  .asset-table td:nth-child(2) {
+    display: table-cell;
+  }
+  .asset-table th,
+  .asset-table td {
+    padding: 14px 12px;
+  }
+  .market-updated {
+    text-align: right;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-window {
+    overflow-x: auto;
+  }
+  .ticker-track {
+    animation: none;
+  }
+  .ticker-group[aria-hidden="true"] {
+    display: none;
+  }
+}
+.theme-light .price-up {
+  color: #116347;
+}
+.theme-light .price-down {
+  color: #982e3a;
+}

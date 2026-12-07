@@ -14,6 +14,7 @@ import {
 import { Logo } from "@qvault/ui";
 import { WalletControl } from "./wallet";
 import { useEffect } from "react";
+import { MarketTicker } from "./market-ticker";
 const items = [
   { href: "/app", name: "Overview", Icon: LayoutDashboard },
   { href: "/app/vault", name: "My vault", Icon: Vault },
@@ -76,6 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <div className="app-body">
+        <MarketTicker />
         <header className="app-header">
           <div className="breadcrumb">
             Workspace{" "}
