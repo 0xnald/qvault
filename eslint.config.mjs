@@ -7,6 +7,8 @@ export default ts.config(
       "**/out/**",
       "**/cache/**",
       "**/node_modules/**",
+      "playwright-report/**",
+      "test-results/**",
       "research/vendor/**",
       "**/next-env.d.ts",
     ],

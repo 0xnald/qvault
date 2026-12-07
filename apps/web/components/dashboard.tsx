@@ -55,7 +55,7 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
           </p>
         </div>
         <span className="status-tag">
-          <span className="dot" /> Prototype
+          <span className="dot" /> Private beta
         </span>
       </div>
       <div className="dashboard-grid">
@@ -65,13 +65,13 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
           </div>
           <div>
             <div className="balance-label">
-              Protected balance <Info size={13} />
+              Vault balance <Info size={13} />
             </div>
             <div className="balance-value mono">
               — <small>HYPE</small>
             </div>
             <div className="balance-sub">
-              No vault deployed · No assets are protected by this prototype
+              Deposit and withdrawal access is currently by waitlist
             </div>
             <div className="actions">
               <CustodyDialog action="Deposit">
@@ -87,7 +87,7 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
             </div>
             <div className="balance-footer">
               <span>VAULT ADDRESS</span>
-              <span>Not deployed</span>
+              <span>Shared when access opens</span>
             </div>
           </div>
         </section>
@@ -104,12 +104,12 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
           </h2>
           <p>
             {restored
-              ? "You restored your encrypted backup locally. Onchain authorization is still unavailable."
+              ? "You restored your encrypted backup locally. Vault access is separate from this key setup."
               : "Practice generating and backing up a post-quantum key, entirely on your device."}
           </p>
           <div className="status-row">
             <span>Vault authorization</span>
-            <span>Not active</span>
+            <span>Access by waitlist</span>
           </div>
           <Onboarding />
         </section>
@@ -144,7 +144,7 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
             </tbody>
           </table>
           <div className="table-note">
-            ERC-20 support awaits verified token addresses and custody release.
+            Supported assets will appear here as access opens.
           </div>
         </section>
         <section className="panel panel-pad">
@@ -171,8 +171,7 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
             <Activity size={26} />
             <h3>Your story starts here.</h3>
             <p>
-              There are no QVault transactions to display because no vault has
-              been deployed.
+              Your QVault transactions will appear here when vault access opens.
             </p>
           </div>
         </section>

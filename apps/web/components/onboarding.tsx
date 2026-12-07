@@ -105,11 +105,11 @@ export function Onboarding() {
             <Dialog.Description>
               {
                 [
-                  "A guided research laboratory. No assets move and no vault is deployed.",
+                  "Create and test a local key during private beta. No assets move in this setup.",
                   "ML-DSA-65 keys are generated on this device. They are held in memory and disappear when you refresh or lock the session.",
                   "Choose a long, unique password. Store the downloaded file and password separately, somewhere you control.",
                   "Select your saved file and enter its password. A local signature challenge checks that the recovered key works.",
-                  "Local recovery is separate from onchain authorization. Vault deployment remains unavailable.",
+                  "Your local recovery test is complete. Deposit and withdrawal access is separate and currently by waitlist.",
                 ][stage]
               }
             </Dialog.Description>
@@ -146,7 +146,7 @@ export function Onboarding() {
                     checked={understood}
                     onChange={(e) => setUnderstood(e.target.checked)}
                   />{" "}
-                  I understand this key is for research only, and closing or
+                  I understand this key is held locally, and closing or
                   refreshing the page clears it.
                 </label>
                 <Button
@@ -174,7 +174,7 @@ export function Onboarding() {
                       );
                       const a = document.createElement("a");
                       a.href = url;
-                      a.download = "qvault-research-backup.qvault";
+                      a.download = "qvault-key-backup.qvault";
                       a.click();
                       setTimeout(() => URL.revokeObjectURL(url), 1000);
                       form.reset();

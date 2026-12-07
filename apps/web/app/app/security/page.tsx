@@ -11,7 +11,7 @@ export default function Page() {
       <div className="page-title">
         <div>
           <h1>Security, in plain sight.</h1>
-          <p>Know what protects your assets. Know what doesn’t.</p>
+          <p>Understand your key, backup, and vault access.</p>
         </div>
         <KeyRound className="muted" size={22} />
       </div>
@@ -19,11 +19,11 @@ export default function Page() {
         <section className="panel panel-pad">
           <div className="row between">
             <h2 style={{ fontSize: 20 }}>Authorization overview</h2>
-            <span className="status-tag">Not active onchain</span>
+            <span className="status-tag">Private beta</span>
           </div>
           <dl className="detail-list">
             <div>
-              <dt>Local research algorithm</dt>
+              <dt>Local key algorithm</dt>
               <dd className="mono">ML-DSA-65 · FIPS 204</dd>
             </div>
             <div>
@@ -43,12 +43,8 @@ export default function Page() {
               </dd>
             </div>
             <div>
-              <dt>Onchain verifier</dt>
-              <dd>Not selected or deployed</dd>
-            </div>
-            <div>
-              <dt>Independent audit</dt>
-              <dd>Not performed</dd>
+              <dt>Vault access</dt>
+              <dd>Available by waitlist</dd>
             </div>
           </dl>
           <div className="actions">
@@ -84,8 +80,9 @@ export default function Page() {
           </section>
         </div>
         <div className="notice">
-          Key rotation and recovery by a third party are not supported. This
-          release is a research prototype and has no deployed custody contracts.
+          This local key setup does not hold assets or open deposit and
+          withdrawal access. Key rotation and third-party recovery are not
+          available here.
         </div>
       </div>
     </>

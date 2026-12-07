@@ -42,7 +42,7 @@ export default function Landing() {
               <span>quantum threat.</span>
             </h1>
             <p>
-              A separate key. A stronger authorization layer.
+              A separate key. A new approach to authorization.
               <br className="desktop" /> Explore asset vaults designed to put
               post-quantum signatures between your assets and a withdrawal.
             </p>
@@ -59,8 +59,8 @@ export default function Landing() {
               </Button>
             </div>
             <div className="hero-note">
-              <span className="tiny-square" /> Research preview · Real deposits
-              are disabled
+              <span className="tiny-square" /> Private beta · Deposit and
+              withdrawal access by waitlist
             </div>
           </div>
           <div className="hero-art">
@@ -77,10 +77,10 @@ export default function Landing() {
             <Check size={16} /> Separate authorization
           </span>
           <span>
-            <Check size={16} /> Open-source research
+            <Check size={16} /> Private beta access
           </span>
           <span>
-            <Check size={16} /> No admin withdrawal path
+            <Check size={16} /> Designed without an admin withdrawal path
           </span>
         </div>
         <section className="section wrap" id="how-it-works">
@@ -117,7 +117,7 @@ export default function Landing() {
                 n: "03",
                 Icon: ScanLine,
                 title: "Authorize every withdrawal",
-                text: "The intended vault verifies your post-quantum signature onchain. This release stops before custody while verification is evaluated.",
+                text: "The vault design calls for onchain verification of your post-quantum signature. Deposit and withdrawal access is currently by waitlist.",
               },
             ].map(({ n, Icon, title, text }) => (
               <article className="step-card" key={n}>
@@ -142,9 +142,9 @@ export default function Landing() {
               </h2>
               <p>
                 Sufficiently capable quantum computers could threaten
-                conventional elliptic-curve signatures. QVault researches a
-                separate withdrawal policy using standardized post-quantum
-                signatures.
+                conventional elliptic-curve signatures. QVault is designed
+                around a separate withdrawal policy using standardized
+                post-quantum signatures.
               </p>
               <Button asChild variant="secondary">
                 <Link href="/docs">
@@ -171,7 +171,8 @@ export default function Landing() {
                 key
               </p>
               <div className="notice">
-                Not audited. Onchain verification remains a release blocker.
+                Deposit and withdrawal access is limited during private beta. Do
+                not send funds to a QVault address.
               </div>
             </div>
           </div>
@@ -185,7 +186,7 @@ export default function Landing() {
             {[
               [
                 "Can I deposit assets today?",
-                "No. This research preview connects wallets and lets you practice local key creation and encrypted recovery. Vault creation and deposits remain unavailable until the verifier, contracts and backup flow pass independent security review.",
+                "Not through the public app. Deposit and withdrawal access is currently waitlisted. You can connect a wallet and try local key creation and encrypted backup while access opens.",
               ],
               [
                 "Does this make my wallet quantum-resistant?",
@@ -197,7 +198,7 @@ export default function Landing() {
               ],
               [
                 "Which algorithms are being evaluated?",
-                "SLH-DSA under NIST FIPS 205 and ML-DSA under NIST FIPS 204. The local laboratory uses ML-DSA-65. A production choice depends on standardized vectors, onchain verification cost and independent review.",
+                "The current local key experience uses ML-DSA-65, a post-quantum digital signature standard. Vault access is separate from this local setup.",
               ],
             ].map(([q, a]) => (
               <details key={q}>
@@ -227,9 +228,6 @@ export default function Landing() {
         <span>Beyond the quantum threat.</span>
         <div>
           <Link href="/docs">Documentation</Link>
-          <a href="https://github.com/0xnald/qvault">
-            GitHub <ArrowUpRight size={13} />
-          </a>
         </div>
       </footer>
     </>

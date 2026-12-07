@@ -488,14 +488,14 @@ small {
 .sidebar-foot {
   margin-top: auto;
 }
-.research-card {
+.beta-card {
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font-size: 11px;
   margin: 24px 0;
 }
-.research-card p {
+.beta-card p {
   font-size: 11px;
   margin-top: 9px;
 }
@@ -541,7 +541,7 @@ small {
   max-width: 1450px;
   margin: 0 auto;
 }
-.preview-bar {
+.beta-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -554,11 +554,11 @@ small {
   font-size: 11px;
   margin-bottom: 32px;
 }
-.preview-bar strong {
+.beta-bar strong {
   color: var(--soft);
   font-weight: 500;
 }
-.preview-bar a {
+.beta-bar a {
   color: var(--soft);
   white-space: nowrap;
 }
@@ -883,6 +883,12 @@ small {
 .dialog-content > p {
   font-size: 13px;
   margin-bottom: 20px;
+}
+.waitlist-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0 0 18px;
 }
 .dialog-close {
   position: absolute;
@@ -1212,7 +1218,7 @@ small {
   .app-content {
     padding: 24px 16px 45px;
   }
-  .preview-bar {
+  .beta-bar {
     align-items: flex-start;
     font-size: 10px;
     margin-bottom: 24px;

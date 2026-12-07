@@ -1,45 +1,100 @@
 "use client";
 import * as Dialog from "@radix-ui/react-dialog";
-import Link from "next/link";
-import { X, FlaskConical } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { X, Mail } from "lucide-react";
 import { Button } from "@qvault/ui";
+
 export function CustodyDialog({
   action,
   children,
 }: {
-  action: string;
+  action: "Deposit" | "Withdraw";
   children: React.ReactNode;
 }) {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "joined" | "error"
+  >("idle");
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    try {
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, interest: action.toLowerCase() }),
+      });
+      if (!response.ok) throw new Error("Signup failed");
+      setStatus("joined");
+    } catch {
+      setStatus("error");
+    }
+  }
+
   return (
-    <Dialog.Root>
+    <Dialog.Root
+      onOpenChange={(open) => {
+        if (!open) setStatus("idle");
+      }}
+    >
       <Dialog.Trigger asChild>{children}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog-content">
           <div className="security-icon">
-            <FlaskConical />
+            <Mail />
           </div>
-          <Dialog.Title>{action} is not available yet</Dialog.Title>
+          <Dialog.Title>{action} access is coming soon</Dialog.Title>
           <Dialog.Description>
-            This preview cannot hold or move assets. Onchain post-quantum
-            verification, custody contracts and independent security review must
-            be completed first.
+            {action} is not yet available to the public. Join the waitlist to be
+            notified when access opens.
           </Dialog.Description>
           <Dialog.Close className="dialog-close" aria-label="Close">
             <X size={18} />
           </Dialog.Close>
-          <div className="notice">
-            No transaction will be requested. Never send funds to an unreviewed
-            vault address.
-          </div>
-          <div className="actions">
-            <Dialog.Close asChild>
-              <Button variant="secondary">Got it</Button>
-            </Dialog.Close>
-            <Button asChild>
-              <Link href="/docs">View release requirements</Link>
-            </Button>
-          </div>
+          {status === "joined" ? (
+            <div className="notice" role="status">
+              You&apos;re on the waitlist. We&apos;ll email you when access
+              opens.
+            </div>
+          ) : (
+            <form onSubmit={submit}>
+              <div className="field">
+                <label htmlFor={`waitlist-${action}`}>Email address</label>
+                <input
+                  id={`waitlist-${action}`}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  maxLength={254}
+                  required
+                />
+              </div>
+              <p className="waitlist-note">
+                We&apos;ll use your email only for QVault access updates.
+              </p>
+              {status === "error" && (
+                <p className="error" role="alert">
+                  We couldn&apos;t join the waitlist. Please try again.
+                </p>
+              )}
+              <div className="actions">
+                <Dialog.Close asChild>
+                  <Button variant="secondary" type="button">
+                    Maybe later
+                  </Button>
+                </Dialog.Close>
+                <Button type="submit" disabled={status === "submitting"}>
+                  {status === "submitting" ? "Joining…" : "Join the waitlist"}
+                </Button>
+              </div>
+            </form>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

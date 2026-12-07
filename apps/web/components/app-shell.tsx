@@ -8,7 +8,7 @@ import {
   Activity,
   Settings,
   ArrowUpRight,
-  FlaskConical,
+  Mail,
   BookOpen,
 } from "lucide-react";
 import { Logo } from "@qvault/ui";
@@ -55,15 +55,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <div className="research-card">
+          <div className="beta-card">
             <div className="row">
-              <FlaskConical size={15} />
-              <span>Research preview</span>
+              <Mail size={15} />
+              <span>Private beta</span>
             </div>
             <p>
-              Explore the next layer.
+              Be first to explore the next layer.
               <br />
-              Real deposits are disabled.
+              Join the deposit and withdrawal waitlist.
             </p>
           </div>
           <Link href="/docs">
@@ -73,9 +73,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </span>
             <ArrowUpRight size={14} />
           </Link>
-          <a href="https://github.com/0xnald/qvault">
-            View source <ArrowUpRight size={14} />
-          </a>
         </div>
       </aside>
       <div className="app-body">
@@ -98,12 +95,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main id="main" className="app-content">
-          <div className="preview-bar">
+          <div className="beta-bar">
             <span>
-              <strong>Research preview</strong> &nbsp;·&nbsp; Vault custody is
-              not enabled. Do not send funds.
+              <strong>Private beta</strong> &nbsp;·&nbsp; Deposits and
+              withdrawals are waitlisted. Do not send funds.
             </span>
-            <Link href="/docs">Read the status ↗</Link>
+            <Link href="/docs">Learn more ↗</Link>
           </div>
           {children}
         </main>

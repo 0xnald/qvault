@@ -28,7 +28,7 @@ export default function Page() {
         <div className="panel-title">
           <h2>{filter}</h2>
           <span className="muted" style={{ fontSize: 11 }}>
-            No deployed vault
+            Private beta
           </span>
         </div>
         <div className="empty" style={{ paddingBlock: 80 }}>
@@ -41,9 +41,8 @@ export default function Page() {
             yet
           </h3>
           <p>
-            This prototype has not created a vault or submitted transactions.
-            Confirmed transactions and explorer links will appear here once a
-            reviewed custody implementation is available.
+            Confirmed QVault transactions and explorer links will appear here
+            when your vault access opens.
           </p>
         </div>
       </section>

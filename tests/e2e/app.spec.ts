@@ -1,5 +1,26 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+test("public pages show private beta access without repo or deployment status", async ({
+  page,
+}) => {
+  for (const path of ["/", "/docs", "/app", "/app/security", "/app/activity"]) {
+    await page.goto(path);
+    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+    const text = await page.locator("body").innerText();
+    expect(text).not.toMatch(
+      /not deployed|no deployed vault|prototype|research preview|not audited/i,
+    );
+  }
+  await page.goto("/docs");
+  await expect(
+    page.getByText(
+      "Deposits and withdrawals are not open through the public app.",
+      { exact: false },
+    ),
+  ).toBeVisible();
+});
+
 test("landing, navigation, custody gates and accessibility", async ({
   page,
 }) => {
@@ -13,8 +34,14 @@ test("landing, navigation, custody gates and accessibility", async ({
     "at a glance",
   );
   await page.getByRole("button", { name: "Deposit", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText("not available yet");
-  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "not yet available to the public",
+  );
+  await expect(
+    page.getByRole("textbox", { name: "Email address" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Maybe later" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
   for (const [name, title] of [
     ["My vault", "My vault"],
     ["Security", "Security, in plain sight."],
@@ -25,6 +52,11 @@ test("landing, navigation, custody gates and accessibility", async ({
       .getByRole("navigation", { name: "App navigation" })
       .getByRole("link", { name, exact: true })
       .click();
+    await expect(page).toHaveURL(
+      name === "My vault"
+        ? /\/app\/vault$/
+        : new RegExp(`/app/${name.toLowerCase()}$`),
+    );
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(
@@ -35,6 +67,34 @@ test("landing, navigation, custody gates and accessibility", async ({
   }
   await page.getByLabel("Theme", { exact: true }).selectOption("light");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("deposit and withdrawal submit email inside QVault", async ({ page }) => {
+  const signups: unknown[] = [];
+  await page.route("**/api/waitlist", async (route) => {
+    signups.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: '{"joined":true}',
+    });
+  });
+  await page.goto("/app");
+  for (const action of ["Deposit", "Withdraw"] as const) {
+    await page.getByRole("button", { name: action, exact: true }).click();
+    await page
+      .getByRole("textbox", { name: "Email address" })
+      .fill("person@example.com");
+    await page.getByRole("button", { name: "Join the waitlist" }).click();
+    await expect(page.getByRole("status")).toContainText(
+      "You're on the waitlist",
+    );
+    await page.getByRole("button", { name: "Close" }).click();
+  }
+  expect(signups).toEqual([
+    { email: "person@example.com", interest: "deposit" },
+    { email: "person@example.com", interest: "withdraw" },
+  ]);
 });
 test("real local key export and restore survives refresh without persisting secrets", async ({
   page,

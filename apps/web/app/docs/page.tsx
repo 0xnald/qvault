@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Logo, Button } from "@qvault/ui";
+
 export default function Page() {
   return (
     <>
@@ -15,60 +16,45 @@ export default function Page() {
         </Button>
       </nav>
       <main id="main" className="docs-page wrap">
-        <span className="eyebrow">OPEN BY DESIGN</span>
+        <span className="eyebrow">PRIVATE BETA</span>
         <h1>Understand your next layer.</h1>
         <p>
-          QVault researches non-custodial, post-quantum-authorized asset vaults
-          on Elysium. The current application is a safe preview: real wallet
-          connection, live gas-balance reads when an RPC is configured, and a
-          local key backup laboratory.
+          QVault is exploring post-quantum authorization for asset vaults on
+          Elysium. The private beta experience lets you connect a wallet, view
+          its network gas balance, and try local key creation and encrypted
+          backup.
         </p>
-        <h2>Where we stand</h2>
+
+        <h2>Access</h2>
         <div className="notice">
-          No custody contracts are deployed. No real deposits, withdrawals or
-          vault creation are available. The application is not audited or
-          production-ready.
+          Deposits and withdrawals are not open through the public app. Join the
+          waitlist from the Deposit or Withdraw button to hear when access
+          opens. Do not send funds to a QVault address.
         </div>
-        <h2>What must happen before custody</h2>
+
+        <h2>How the two-key design works</h2>
         <p>
-          A recognized post-quantum verifier must pass standardized test vectors
-          onchain and fit Elysium’s real execution and transaction limits. The
-          complete vault, replay protections, token interactions and browser
-          backup flow must pass independent security review. Mainnet custody
-          requires separate human authorization after that review.
+          Your conventional wallet connects to Elysium and pays network fees.
+          QVault is designed to require a separate post-quantum key to authorize
+          a withdrawal for a specific vault, chain, asset, recipient, amount,
+          nonce and deadline. The local key experience helps you practice making
+          and recovering an encrypted backup; it does not activate a vault.
         </p>
-        <h2>The two-key model</h2>
+
+        <h2>Protect your key</h2>
         <p>
-          Your conventional wallet connects and pays gas. A separate
-          post-quantum key authorizes the exact vault, chain, asset, recipient,
-          amount, nonce and deadline. There must be no conventional-wallet-only
-          withdrawal or recovery path. Offchain verification alone is not
-          sufficient.
+          The private key stays in your browser session. Save the encrypted
+          backup and its password separately, and test recovery before relying
+          on them. Losing both may mean losing access to a future vault. QVault
+          support cannot restore a lost key.
         </p>
-        <div className="docs-links">
-          {[
-            ["Architecture", "architecture"],
-            ["Threat model", "threat-model"],
-            ["Cryptography & benchmarks", "cryptography"],
-            ["Deployment & release gates", "deployment"],
-            ["Security policy", "security"],
-            ["Design system", "design-system"],
-          ].map(([label, file]) => (
-            <a
-              key={file}
-              href={`https://github.com/0xnald/qvault/blob/codex/qvault-prototype/docs/${file}.md`}
-            >
-              {label}
-              <ArrowUpRight size={16} />
-            </a>
-          ))}
-        </div>
-        <h2>Keep the boundary in view</h2>
+
+        <h2>Know the boundaries</h2>
         <p>
-          Post-quantum authorization does not protect a compromised device,
-          repair a bridge, prevent token administration, or make the blockchain
-          universally quantum-resistant. A lost key and inaccessible backup may
-          mean irreversible loss of access.
+          Post-quantum withdrawal authorization cannot protect a compromised
+          device, repair a bridge, prevent token administration, or make the
+          entire blockchain quantum-resistant. Your connected wallet and any
+          destination wallet retain their own security assumptions.
         </p>
       </main>
     </>

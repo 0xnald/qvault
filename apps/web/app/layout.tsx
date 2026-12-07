@@ -9,7 +9,7 @@ import { Providers } from "../components/providers";
 export const metadata: Metadata = {
   title: "QVault — Beyond the quantum threat.",
   description:
-    "Explore independent post-quantum vault authorization on Elysium. Research prototype; real deposits are disabled.",
+    "Explore QVault's private beta for post-quantum vault authorization on Elysium. Deposit and withdrawal access is waitlisted.",
   icons: { icon: "/brand/favicon.svg" },
 };
 export default function RootLayout({
