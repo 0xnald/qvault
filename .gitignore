@@ -11,4 +11,6 @@ test-results/
 *.qvault
 elysium-docs.html
 research/vendor/
+research/broadcast/
+research/fixtures/local-withdrawal.json
 __pycache__/

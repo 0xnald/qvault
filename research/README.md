@@ -1,6 +1,12 @@
 # Reproducible verifier research
 
-The web application never imports the external Solidity verifier. There are no custody contracts in this experiment.
+The web application uses the local QVault ABI and key preparation code. The pinned external Solidity verifier is used in local integration tests; it is not bundled into the web application.
+
+## Local withdrawal authorization proof
+
+Run `pnpm research:withdrawal` after the pinned vendor checkout below is available. It generates a fresh disposable ML-DSA-44 key in memory, signs the SDK's domain-separated withdrawal digest, prepares the public key for the actual EVM research verifier, and runs Forge tests. The valid message must pass; changing chain, vault, token, recipient, amount, nonce, or deadline must fail. The generated file `fixtures/local-withdrawal.json` contains only public material and is ignored by Git. No funds, vault contract, wallet, or mainnet RPC are involved.
+
+The local application key flow uses ML-DSA-44. `pnpm research:local-vault` runs the full vault flow against Anvil on chain 99901. `tsx research/run_vault_demo.ts` runs the Forge integration and rejection tests with an ephemeral key. Both are local only. Mainnet deployment, key registration validation, and Elysium transaction cost remain separate work.
 
 ```sh
 git clone https://github.com/fireblocks-labs/evm-ml-dsa-verifier.git research/vendor/evm-ml-dsa-verifier

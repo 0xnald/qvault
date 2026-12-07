@@ -15,12 +15,12 @@ const stages = [
   },
   {
     title: "Post-quantum authorization",
-    note: "A separate ML-DSA-65 key signs the precise withdrawal message. The intended policy binds the action, recipient, asset, amount and replay controls.",
-    code: "ML-DSA-65 / SECOND KEY",
+    note: "A separate ML-DSA-44 key signs the precise withdrawal message. The intended policy binds the action, recipient, asset, amount and replay controls.",
+    code: "ML-DSA-44 / SECOND KEY",
   },
   {
     title: "Protected vault",
-    note: "An independently reviewed onchain verifier would check the second signature before execution. Public custody is waitlisted while that gate remains unfinished.",
+    note: "An independently reviewed onchain verifier would check the second signature before execution. No vault accepts deposits while that gate remains unfinished.",
     code: "VAULT / FUTURE POLICY",
   },
 ];

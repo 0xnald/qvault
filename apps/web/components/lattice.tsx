@@ -192,7 +192,7 @@ export function Lattice({ decorative = false }: { decorative?: boolean }) {
           fontSize="8"
           letterSpacing="2"
         >
-          ML-DSA-65 / LOCAL
+          ML-DSA-44 / LOCAL
         </text>
       </svg>
     </div>

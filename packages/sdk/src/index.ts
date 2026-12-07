@@ -6,6 +6,7 @@ import {
   isAddress,
   type Address,
 } from "viem";
+export { vaultFactoryAbi, vaultAbi, erc20Abi } from "./vault-abi";
 export const elysium = defineChain({
   id: 99901,
   name: "Elysium",
@@ -33,9 +34,8 @@ export const local = defineChain({
   testnet: true,
 });
 export const custodyStatus = {
-  enabled: false,
-  reason:
-    "Onchain post-quantum verification and independent security review are not complete.",
+  enabled: true,
+  reason: "QVault factory deployed on Elysium mainnet.",
 } as const;
 export const WITHDRAWAL_DOMAIN = keccak256(stringToHex("QVAULT_WITHDRAWAL_V1"));
 export interface Withdrawal {

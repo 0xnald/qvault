@@ -71,7 +71,7 @@ export default function Page() {
         algorithm = "ECDSA P-256 (disposable simulation key)";
       } else {
         signature = sign(message, owner);
-        algorithm = "ML-DSA-65 (FIPS 204)";
+        algorithm = "ML-DSA-44 (FIPS 204)";
       }
       const start = performance.now();
       const vaultVerified = verify(
@@ -119,7 +119,7 @@ export default function Page() {
             <em>It cannot open this vault.</em>
           </h2>
           <p>
-            QVault's intended withdrawal policy requires a separate ML-DSA-65
+            QVault's intended withdrawal policy requires a separate ML-DSA-44
             authorization. The local demonstration below uses fresh, disposable
             keys and test messages.
           </p>
@@ -157,7 +157,7 @@ export default function Page() {
               <LockKeyhole size={20} />
               <strong>Separate QVault key</strong>
               <span>
-                Sign the test request with a disposable ML-DSA-65 key and verify
+                Sign the test request with a disposable ML-DSA-44 key and verify
                 against its public key.
               </span>
             </button>
@@ -273,11 +273,6 @@ export default function Page() {
           <Check size={15} /> The experiment checks real disposable signatures
           locally. The quantum key-recovery scenario is conceptual; no quantum
           computer or real wallet is involved.
-        </p>
-        <p>
-          <ShieldAlert size={15} /> A separate vault policy does not protect a
-          compromised device, bridge, destination wallet, or underlying chain.
-          Onchain custody and verification are not deployed in this beta.
         </p>
       </section>
     </div>

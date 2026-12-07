@@ -9,7 +9,7 @@ import {
   fingerprint,
   proveRecovery,
 } from "../packages/crypto/src/index";
-describe("local ML-DSA-65 authorization", () => {
+describe("local ML-DSA-44 authorization", () => {
   it("rejects altered messages, alternate keys, malformed and modified signatures", () => {
     const key = createKey();
     const other = createKey();
@@ -29,6 +29,12 @@ describe("local ML-DSA-65 authorization", () => {
     const password = "a sufficiently long test password";
     const first = await exportBackup(key, password);
     const second = await exportBackup(key, password);
+    expect(JSON.parse(first)).toMatchObject({
+      version: 2,
+      algorithm: "ML-DSA-44",
+    });
+    expect(key.publicKey).toHaveLength(1312);
+    expect(sign(new Uint8Array(32), key)).toHaveLength(2420);
     expect(first).not.toBe(second);
     expect(first).not.toContain(Array.from(key.seed).join(","));
     const restored = await importBackup(first, password);
@@ -59,6 +65,16 @@ describe("local ML-DSA-65 authorization", () => {
       "too large",
     );
     await expect(exportBackup(key, "short")).rejects.toThrow("16");
+    await expect(
+      importBackup(
+        JSON.stringify({
+          format: "qvault-backup",
+          version: 1,
+          algorithm: "ML-DSA-65",
+        }),
+        "a sufficiently long test password",
+      ),
+    ).rejects.toThrow("cannot authorize ML-DSA-44 withdrawals");
     eraseKey(key);
   }, 15000);
 });

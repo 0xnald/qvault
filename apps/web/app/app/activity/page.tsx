@@ -27,9 +27,7 @@ export default function Page() {
       <section className="panel" style={{ marginTop: 22 }}>
         <div className="panel-title">
           <h2>{filter}</h2>
-          <span className="muted" style={{ fontSize: 11 }}>
-            Private beta
-          </span>
+          <span className="muted" style={{ fontSize: 11 }}>Vault activity</span>
         </div>
         <div className="empty" style={{ paddingBlock: 80 }}>
           <Activity size={32} />
@@ -41,8 +39,7 @@ export default function Page() {
             yet
           </h3>
           <p>
-            Confirmed QVault transactions and explorer links will appear here
-            when your vault access opens.
+            Your recent vault transactions will appear here.
           </p>
         </div>
       </section>

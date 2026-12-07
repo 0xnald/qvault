@@ -21,7 +21,13 @@ export async function POST(request: NextRequest) {
   let id: unknown = null;
   try {
     const origin = request.headers.get("origin");
-    if (origin && origin !== request.nextUrl.origin)
+    const host = request.headers.get("host");
+    const originHost = origin ? new URL(origin).host : null;
+    const loopback = originHost && host &&
+      /^(localhost|127\.0\.0\.1):\d+$/.test(originHost) &&
+      /^(localhost|127\.0\.0\.1):\d+$/.test(host) &&
+      originHost.split(":")[1] === host.split(":")[1];
+    if (origin && originHost !== host && !loopback)
       return NextResponse.json(
         { error: "Invalid origin" },
         { status: 403, headers },
@@ -37,13 +43,24 @@ export async function POST(request: NextRequest) {
     if (!Array.isArray(params)) throw Error("Invalid parameters");
     const method = body.method;
     const noParams = ["eth_chainId", "eth_blockNumber", "eth_gasPrice"];
+    const hash = (value: unknown) => typeof value === "string" && /^0x[0-9a-fA-F]{64}$/.test(value);
+    const blockTag = (value: unknown) => typeof value === "string" && /^(latest|pending|safe|finalized|0x[0-9a-fA-F]+)$/.test(value);
+    const address = (value: unknown) => typeof value === "string" && isAddress(value);
     const balance =
       method === "eth_getBalance" &&
       params.length === 2 &&
-      typeof params[0] === "string" &&
-      isAddress(params[0]) &&
-      params[1] === "latest";
-    if (!(noParams.includes(method) && params.length === 0) && !balance)
+      address(params[0]) && blockTag(params[1]);
+    const code = method === "eth_getCode" && params.length === 2 && address(params[0]) && blockTag(params[1]);
+    const nonce = method === "eth_getTransactionCount" && params.length === 2 && address(params[0]) && blockTag(params[1]);
+    const receipt = method === "eth_getTransactionReceipt" && params.length === 1 && hash(params[0]);
+    const transaction = method === "eth_getTransactionByHash" && params.length === 1 && hash(params[0]);
+    const block = method === "eth_getBlockByNumber" && params.length === 2 && blockTag(params[0]) && typeof params[1] === "boolean";
+    const call = method === "eth_call" && params.length === 2 &&
+      typeof params[0] === "object" && params[0] !== null &&
+      address(params[0].to) && typeof params[0].data === "string" &&
+      /^0x[0-9a-fA-F]*$/.test(params[0].data) &&
+      params[0].data.length <= 4096 && blockTag(params[1]);
+    if (!(noParams.includes(method) && params.length === 0) && !balance && !code && !nonce && !receipt && !transaction && !block && !call)
       throw Error("Read method not allowed");
     const url = process.env.ELYSIUM_RPC_URL;
     if (!url)

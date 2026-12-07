@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("public pages keep private beta gates and show truthful security status", async ({
+test("public pages show current vault status without waitlist copy", async ({
   page,
 }) => {
   for (const path of ["/", "/docs", "/app", "/app/security", "/app/activity"]) {
@@ -10,14 +10,10 @@ test("public pages keep private beta gates and show truthful security status", a
   }
   await page.goto("/app/security");
   await expect(page.getByText("Vault contract address")).toBeVisible();
-  await expect(page.getByText("Not deployed").first()).toBeVisible();
+  await expect(page.getByText("No vault for this wallet")).toBeVisible();
   await page.goto("/docs");
-  await expect(
-    page.getByText(
-      "Deposits and withdrawals are not open through the public app.",
-      { exact: false },
-    ),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Deposit" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Withdraw" })).toBeVisible();
 });
 
 test("landing, navigation, custody gates and accessibility", async ({
@@ -32,15 +28,18 @@ test("landing, navigation, custody gates and accessibility", async ({
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "at a glance",
   );
-  await page.getByRole("button", { name: "Deposit", exact: true }).click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "not yet available to the public",
-  );
-  await expect(
-    page.getByRole("textbox", { name: "Email address" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Maybe later" }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.locator(".balance-value")).toContainText("$0.00");
+  if (await page.getByRole("button", { name: "Deposit", exact: true }).count()) {
+    await page.getByRole("button", { name: "Deposit", exact: true }).click();
+    await expect(page.getByRole("dialog")).toContainText(
+      "Deposit is unavailable in this app configuration.",
+    );
+    await expect(page.getByRole("textbox", { name: "Email address" })).toHaveCount(0);
+    await page.getByRole("dialog").getByRole("button", { name: "Close" }).last().click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  } else {
+    await expect(page.getByText("Connect a wallet to access your vault.")).toBeVisible();
+  }
   for (const [name, title] of [
     ["Vaults", "My vault"],
     ["Security", "Security, in plain sight."],
@@ -65,35 +64,39 @@ test("landing, navigation, custody gates and accessibility", async ({
     ).toBe(true);
   }
   await page.getByLabel("Theme", { exact: true }).selectOption("light");
+  await expect(page.locator("html")).toHaveClass(/theme-light/);
+  await expect
+    .poll(() =>
+      page
+        .getByRole("button", { name: "Connect wallet" })
+        .evaluate((button) => getComputedStyle(button).backgroundColor),
+    )
+    .toBe("rgb(227, 238, 241)");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("deposit and withdrawal submit email inside QVault", async ({ page }) => {
-  const signups: unknown[] = [];
-  await page.route("**/api/waitlist", async (route) => {
-    signups.push(route.request().postDataJSON());
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: '{"joined":true}',
-    });
-  });
+test("deposit and withdrawal show an honest disabled state without a waitlist", async ({
+  page,
+}) => {
   await page.goto("/app");
+  if (!(await page.getByRole("button", { name: "Deposit", exact: true }).count())) {
+    await expect(page.getByText("Connect a wallet to access your vault.")).toBeVisible();
+    return;
+  }
   for (const action of ["Deposit", "Withdraw"] as const) {
     await page.getByRole("button", { name: action, exact: true }).click();
-    await page
-      .getByRole("textbox", { name: "Email address" })
-      .fill("person@example.com");
-    await page.getByRole("button", { name: "Join the waitlist" }).click();
-    await expect(page.getByRole("dialog").getByRole("status")).toContainText(
-      "You're on the waitlist",
+    await expect(page.getByRole("dialog")).toContainText(
+      `${action} is not enabled`,
     );
-    await page.getByRole("button", { name: "Close" }).click();
+    await expect(
+      page.getByRole("textbox", { name: "Email address" }),
+    ).toHaveCount(0);
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Close" })
+      .last()
+      .click();
   }
-  expect(signups).toEqual([
-    { email: "person@example.com", interest: "deposit" },
-    { email: "person@example.com", interest: "withdraw" },
-  ]);
 });
 test("real local key export and restore survives refresh without persisting secrets", async ({
   page,

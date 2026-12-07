@@ -9,7 +9,7 @@ import {
   Activity,
   Settings,
   ArrowUpRight,
-  Mail,
+  ShieldAlert,
   BookOpen,
   FlaskConical,
   PanelLeftClose,
@@ -23,6 +23,7 @@ import { Logo } from "@qvault/ui";
 import { WalletControl } from "./wallet";
 import { MarketTicker } from "./market-ticker";
 import { useNetwork } from "./network-telemetry";
+import { qVaultFactory } from "../lib/factory";
 const items = [
   { href: "/app", name: "Overview", aria: "Overview", Icon: LayoutDashboard },
   { href: "/app/vault", name: "Vaults", aria: "Vaults", Icon: Vault },
@@ -37,6 +38,7 @@ const items = [
   { href: "/app/settings", name: "Settings", aria: "Settings", Icon: Settings },
 ];
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const vaultConfigured = !!qVaultFactory;
   const path = usePathname();
   const network = useNetwork();
   const [collapsed, setCollapsed] = useState(false);
@@ -114,10 +116,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="sidebar-foot">
           <div className="beta-card">
             <div className="row">
-              <Mail size={15} />
-              <span>Private beta</span>
+              <ShieldAlert size={15} />
+              <span>{vaultConfigured ? "Onchain vault" : "Public app"}</span>
             </div>
-            <p>Join the deposit and withdrawal waitlist for access.</p>
+            <p>{vaultConfigured ? "Manage deposits and withdrawals." : "Explore QVault on Elysium."}</p>
           </div>
           <Link href="/docs">
             <span className="row">
@@ -192,13 +194,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main id="main" className="app-content">
-          <div className="beta-bar">
-            <span>
-              <strong>Private beta</strong> &nbsp;·&nbsp; Deposits and
-              withdrawals are waitlisted. Do not send funds.
-            </span>
-            <Link href="/docs">Learn more ↗</Link>
-          </div>
+          {!vaultConfigured && (
+            <div className="beta-bar">
+              <span><strong>QVault</strong> &nbsp;·&nbsp; Explore the next layer of asset authorization.</span>
+              <Link href="/docs">Learn more ↗</Link>
+            </div>
+          )}
           {children}
         </main>
       </div>

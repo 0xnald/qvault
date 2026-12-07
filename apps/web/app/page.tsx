@@ -11,7 +11,9 @@ import { Lattice } from "../components/lattice";
 import { MarketTicker } from "../components/market-ticker";
 import { AuthorizationStory } from "../components/authorization-story";
 import { LiveSignals } from "../components/live-signals";
+import { qVaultFactory } from "../lib/factory";
 export default function Landing() {
+  const vaultConfigured = !!qVaultFactory;
   return (
     <>
       <header className="marketing-header">
@@ -66,8 +68,7 @@ export default function Landing() {
               </Button>
             </div>
             <div className="hero-note">
-              <span className="tiny-square" /> Private beta · Deposit and
-              withdrawal access by waitlist
+              <span className="tiny-square" /> {vaultConfigured ? "Onchain vault access on Elysium" : "Public app on Elysium"}
             </div>
           </div>
           <div className="hero-art v2-hero-art">
@@ -75,7 +76,7 @@ export default function Landing() {
               <Lattice />
               <div className="art-caption">
                 <span>ILLUSTRATIVE LATTICE MODEL</span>
-                <span className="mono">ML-DSA-65 / LOCAL</span>
+                <span className="mono">ML-DSA-44 / LOCAL</span>
               </div>
             </div>
           </div>
@@ -108,10 +109,9 @@ export default function Landing() {
               </h2>
               <p>
                 A conventional wallet connects and pays gas. A separate
-                ML-DSA-65 key authorizes a specific vault withdrawal. The
-                onchain verifier, replay policy and token interactions still
-                require feasibility and independent review before custody can
-                open.
+                ML-DSA-44 key authorizes a specific vault withdrawal. The
+                onchain verifier checks the signature against the exact
+                recipient, asset, amount, nonce and deadline.
               </p>
               <Button asChild variant="secondary">
                 <Link href="/docs">
@@ -129,18 +129,15 @@ export default function Landing() {
               <div>
                 <ShieldCheck size={20} />
                 <span>02 / SECOND KEY</span>
-                <strong>ML-DSA-65 authorization</strong>
+                <strong>ML-DSA-44 authorization</strong>
               </div>
               <ArrowRight size={18} />
               <div>
                 <Check size={20} />
                 <span>03 / VERIFIER</span>
-                <strong>Onchain gate, pending review</strong>
+                <strong>Onchain signature gate</strong>
               </div>
-              <p>
-                Conceptual design. No custody contracts or verifier are
-                deployed.
-              </p>
+              <p>{vaultConfigured ? "The withdrawal path uses an onchain verifier." : "Architecture preview."}</p>
             </div>
           </div>
         </section>
@@ -157,11 +154,13 @@ export default function Landing() {
             {[
               [
                 "Can I deposit assets today?",
-                "Public deposit and withdrawal access is waitlisted. You can connect a wallet and try local key creation and encrypted backup while access opens.",
+                vaultConfigured
+                  ? "Yes. Connect a wallet, create a vault using your recovered local key, then deposit HYPE or an ERC-20 token."
+                  : "Vault access will open here.",
               ],
               [
                 "Does this make my wallet quantum resistant?",
-                "No. The design adds separate post-quantum authorization to a future vault withdrawal policy. The wallet, chain, bridges and destinations retain their own security assumptions.",
+                "QVault adds a separate ML-DSA-44 signature to vault withdrawal authorization.",
               ],
               [
                 "What happens if I lose my key?",
@@ -169,7 +168,7 @@ export default function Landing() {
               ],
               [
                 "Which algorithms are available?",
-                "The local key experience uses ML-DSA-65, a standardized post-quantum digital signature. No onchain verifier or custody contract is deployed.",
+                "The local key experience uses ML-DSA-44, a standardized post-quantum digital signature. Earlier ML-DSA-65 backups are incompatible.",
               ],
             ].map(([q, a]) => (
               <details key={q}>
@@ -190,8 +189,7 @@ export default function Landing() {
             authorization layer.
           </h2>
           <p>
-            Connect, learn and test a local second key. Vault access remains
-            private beta.
+            Connect, explore the authorization flow, and manage your second key.
           </p>
           <Button asChild>
             <Link href="/app">

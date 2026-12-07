@@ -43,7 +43,7 @@ describe("proposed withdrawal wire format", () => {
 it("fails closed for another network and custody", () => {
   expect(() => assertElysium(999)).toThrow();
   expect(() => assertElysium(99901)).not.toThrow();
-  expect(custodyStatus.enabled).toBe(false);
+  expect(custodyStatus.enabled).toBe(true);
 });
 it("validates explorer identifiers", () => {
   expect(explorerLink("address", w.vault)).toContain("/explorer/address/");

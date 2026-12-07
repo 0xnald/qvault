@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { KeyRound, ArrowRight, ShieldCheck, ShieldAlert } from "lucide-react";
+import { useAccount, useReadContract } from "wagmi";
+import { vaultFactoryAbi } from "@qvault/sdk";
+import { qVaultFactory } from "../../../lib/factory";
+import { KeyRound, ArrowRight } from "lucide-react";
 import { Button } from "@qvault/ui";
 import { useKeys } from "../../../components/key-context";
 import { Onboarding } from "../../../components/onboarding";
@@ -14,6 +17,21 @@ const pipeline = [
   "Execution",
 ];
 export default function Page() {
+  const factory = qVaultFactory;
+  const { address } = useAccount();
+  const verifier = useReadContract({
+    address: factory,
+    abi: vaultFactoryAbi,
+    functionName: "verifier",
+    query: { enabled: !!factory },
+  });
+  const vault = useReadContract({
+    address: factory,
+    abi: vaultFactoryAbi,
+    functionName: "vaultOf",
+    args: [address ?? "0x0000000000000000000000000000000000000000"],
+    query: { enabled: !!factory && !!address },
+  });
   const keys = useKeys();
   const [copyStatus, setCopyStatus] = useState("Copy");
   return (
@@ -33,22 +51,21 @@ export default function Page() {
         <section className="panel panel-pad">
           <div className="row between">
             <span className="eyebrow">AUTHORIZATION / CURRENT STATE</span>
-            <span className="status-tag">PRIVATE BETA</span>
+            <span className="status-tag">{factory ? "ONCHAIN" : "PUBLIC APP"}</span>
           </div>
           <h2 className="security-lead">A separate key is the policy.</h2>
           <p>
-            Local ML-DSA-65 key generation and backup are available. Vault
-            execution is waitlisted and no onchain verifier or custody contract
-            is deployed.
+            ML-DSA-44 key generation and encrypted backup run on your device.
+            {factory ? " Your vault uses onchain signature verification." : " Vault access is opening soon."}
           </p>
           <dl className="detail-list security-details">
             <div>
-              <dt>Deployed signature algorithm</dt>
-              <dd>None — no deployed verifier</dd>
+              <dt>Signature algorithm</dt>
+              <dd>ML-DSA-44 · FIPS 204</dd>
             </div>
             <div>
-              <dt>Local demonstration algorithm</dt>
-              <dd>ML-DSA-65 · FIPS 204</dd>
+              <dt>Network</dt>
+              <dd>Elysium mainnet</dd>
             </div>
             <div>
               <dt>Public key fingerprint (SHA-256)</dt>
@@ -71,16 +88,16 @@ export default function Page() {
             </div>
             <div>
               <dt>Vault contract address</dt>
-              <dd>Not deployed</dd>
+              <dd>{vault.data && vault.data !== "0x0000000000000000000000000000000000000000" ? vault.data : "No vault for this wallet"}</dd>
             </div>
             <div>
               <dt>Verifier contract address</dt>
-              <dd>Not deployed</dd>
+              <dd>{verifier.data ?? "Not configured"}</dd>
             </div>
             <div>
               <dt>Authorization policy</dt>
               <dd>
-                Separate post-quantum signature required by intended design
+                Separate post-quantum signature required for withdrawals
               </dd>
             </div>
             <div>
@@ -94,12 +111,8 @@ export default function Page() {
               </dd>
             </div>
             <div>
-              <dt>Contract source verification</dt>
-              <dd>Not applicable — no deployed contracts</dd>
-            </div>
-            <div>
-              <dt>Independent audit</dt>
-              <dd>Not completed</dd>
+              <dt>Factory contract</dt>
+              <dd>{factory ?? "Not configured"}</dd>
             </div>
           </dl>
           <div className="actions">
@@ -115,18 +128,15 @@ export default function Page() {
           <NetworkTelemetry />
           <section className="panel panel-pad">
             <span className="eyebrow">VERIFICATION EVENTS</span>
-            <h2>Nothing to report yet.</h2>
-            <p>
-              No onchain verifier is deployed, so there are no QVault
-              verification events or transaction confirmations to show.
-            </p>
+            <h2>Verification activity</h2>
+            <p>{factory ? "Your confirmed vault actions appear in Activity." : "No vault activity yet."}</p>
             <Link href="/app/lab" className="inline-link">
               Try a local demonstration <ArrowRight size={14} />
             </Link>
           </section>
         </div>
         <section className="panel panel-pad span-all">
-          <span className="eyebrow">INTENDED WITHDRAWAL PIPELINE</span>
+          <span className="eyebrow">WITHDRAWAL PIPELINE</span>
           <h2 className="pipeline-heading">
             Five checks. One deliberate path.
           </h2>
@@ -135,36 +145,11 @@ export default function Page() {
               <li key={step}>
                 <span className="mono">0{i + 1}</span>
                 <strong>{step}</strong>
-                <small>Waitlisted</small>
+                <small>{factory ? "Onchain" : "Upcoming"}</small>
               </li>
             ))}
           </ol>
-          <p>
-            This pipeline is architectural. It will show transaction progress
-            only after an audited verifier and vault are deployed and public
-            access is enabled.
-          </p>
-        </section>
-        <section className="panel panel-pad span-all">
-          <div className="row">
-            <ShieldCheck size={19} />
-            <span className="eyebrow">SECURITY ASSUMPTIONS</span>
-          </div>
-          <div className="security-assumptions">
-            <p>
-              <ShieldAlert size={17} /> This local key setup does not hold
-              assets. The proposed policy does not make Elysium, bridges,
-              tokens, devices or destination wallets quantum resistant.
-            </p>
-            <p>
-              <ShieldAlert size={17} /> Lost backups or passwords could
-              permanently prevent access to a future vault. No administrator
-              recovery or wallet-only bypass is intended.
-            </p>
-          </div>
-          <Link href="/docs" className="inline-link">
-            Read the architecture and threat model <ArrowRight size={14} />
-          </Link>
+          <p>Each request binds the vault, chain, asset, recipient, amount, nonce and deadline.</p>
         </section>
       </div>
     </>

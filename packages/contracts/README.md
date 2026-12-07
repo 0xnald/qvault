@@ -1,5 +1,7 @@
-# Contract feasibility gate
+# QVault contracts
 
-No custody contracts are implemented or deployed. The build specification explicitly requires a sound onchain verifier before QVault and QVaultFactory. IPQVerifier is an interface, not a cryptographic implementation. Do not deposit assets to it or treat compilation as verification.
+`QVaultFactory` creates one vault per calling wallet. A vault supports native Elysium asset and ERC-20 deposits, and withdrawals authorized by an ML-DSA-44 signature checked by the pinned Fireblocks EVM verifier. The signed digest binds the chain, vault, asset, recipient, amount, nonce and deadline.
 
-Candidate verifier benchmarks live under research. Vendor experiments are excluded from application imports. Custody unit/fuzz/invariant tests, transfer edge cases, replay enforcement and gas exhaustion remain blocked until a verifier passes the gate. There is deliberately no mock accepting verifier or wallet-only withdrawal substitute.
+The public key is prepared offchain, deployed as bytecode, and its code hash is committed at vault creation. The factory checks the supplied code hash through the vault constructor, but does not prove the key was honestly generated or that its preparation is nondegenerate. This is an unresolved deployment gate for mainnet custody.
+
+Local integration: `pnpm research:local-vault` starts Anvil on chain 99901, deploys the real verifier and factory, then tests native and ERC-20 deposits and withdrawals over RPC. `tsx research/run_vault_demo.ts` runs the Forge tampering, replay, expiry and reentrancy suite with a disposable test key. Neither command deploys to mainnet.

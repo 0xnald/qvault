@@ -1,14 +1,14 @@
 # Cryptography decision record — research gate
 
-Status: **blocked for custody** (2026-12-06). No production verifier or parameter set is selected.
+Status: **deployed on Elysium mainnet; independent review and prepared-key registration validation remain open** (2026-12-08). The deployed verifier uses ML-DSA-44.
 
 ## Standard and local key path
 
-The browser laboratory uses `@noble/post-quantum` 0.7.1 to generate and sign with ML-DSA-65 (NIST FIPS 204). Its public key is 1,952 bytes; its signature is 3,309 bytes. The encrypted backup retains the 32-byte KeyGen seed under PBKDF2-SHA-256 (600,000 iterations) and AES-256-GCM. Local round-trip and official ACVP verification tests pass, but this is neither a validated cryptographic module nor onchain authorization.
+The local key flow uses `@noble/post-quantum` 0.7.1 to generate and sign with ML-DSA-44 (NIST FIPS 204). Its public key is 1,312 bytes; its signature is 2,420 bytes. Version 2 encrypted backups retain the 32-byte KeyGen seed under PBKDF2-SHA-256 (600,000 iterations) and AES-256-GCM with a version- and algorithm-bound AAD. Version 1 ML-DSA-65 backups are rejected with an explicit rekey message; the seed is never silently reinterpreted as an ML-DSA-44 key. Local round-trip and official ACVP verification tests pass, but this is neither a validated cryptographic module nor onchain authorization.
 
 ## EVM candidate
 
-The isolated Fireblocks research verifier at commit `cca262b537a5ac2ee55efb427e5c61de0308e566` accepts **ML-DSA-44** signatures (1,312-byte public key, 2,420-byte signature), pure mode with empty context. It does **not** verify the application's ML-DSA-65 key. Never connect the current browser key to this candidate or imply interoperability. Changing the browser algorithm would require a versioned backup migration and new user-facing disclosure; upgrading the verifier to ML-DSA-65 would require a separate implementation and test corpus.
+The isolated Fireblocks research verifier at commit `cca262b537a5ac2ee55efb427e5c61de0308e566` accepts **ML-DSA-44** signatures (1,312-byte public key, 2,420-byte signature), pure mode with empty context. A local public-only vector generated from the same SDK withdrawal digest passes the real EVM verifier; changing chain, vault, token, recipient, amount, nonce, or deadline fails. This proves message-format interoperability in the local harness only. It does not validate key registration or custody safety.
 
 Our local Forge research harness ran 18 public ACVP-derived cases against the real EVM verifier: 3 empty-context valid cases accepted, 15 context-bound cases rejected at this interface. It also ran malformed-key rejection and 256 wrong-sized-key fuzz cases. Three valid verifier calls recorded 2,141,659, 2,804,429 and 2,224,564 gas in the local Cancun EVM. The test-body gas includes expensive fixture parsing/deployment and is **not** normal verification gas. These figures exclude calldata, key registration, QVault policy checks, token transfers, L2 fee accounting and settlement. The upstream 1,226,311-gas headline is a different fixture/toolchain measurement; neither figure establishes Elysium transaction feasibility.
 

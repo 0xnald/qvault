@@ -1,7 +1,9 @@
 "use client";
 import { useMarkets, formatUsd } from "./market-ticker";
 import { useNetwork } from "./network-telemetry";
+import { qVaultFactory } from "../lib/factory";
 export function LiveSignals() {
+  const vaultConfigured = !!qVaultFactory;
   const market = useMarkets();
   const network = useNetwork();
   const hype = market.assets.find((asset) => asset.symbol === "HYPE");
@@ -30,8 +32,8 @@ export function LiveSignals() {
       </div>
       <div>
         <span>QVAULT ACCESS</span>
-        <strong>Private beta</strong>
-        <small>Deposits and withdrawals waitlisted</small>
+        <strong>{vaultConfigured ? "Onchain vault" : "Public app"}</strong>
+        <small>{vaultConfigured ? "Deposit and withdraw" : "Vault access opens soon"}</small>
       </div>
     </section>
   );

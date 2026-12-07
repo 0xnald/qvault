@@ -1,8 +1,8 @@
 # Deployment runbook
 
-## Current gate
+## Current deployment
 
-No mainnet custody deployment is authorized or available. `pnpm exec tsx scripts/deployment-preflight.ts` reports blockers and exits nonzero. It has no broadcast option. `deployments/elysium-mainnet.json` intentionally contains null addresses. Do not publish a guessed address or enable a deposit transaction.
+The helper, ML-DSA-44 verifier and QVaultFactory were deployed on Elysium mainnet by the user on 2026-12-07. Addresses and runtime hashes are in `deployments/elysium-mainnet.json`. The factory is the web app default. `research/script/DeployQVault.s.sol` reproduces the deployment dry run. The old `scripts/deployment-preflight.ts` still lists independent review work and is not a deployment status check.
 
 ## Local setup
 
@@ -10,7 +10,7 @@ Use Node 24 LTS, pnpm 11.25.0 and Foundry. Copy `.env.example` to `apps/web/.env
 
 ## Isolated research
 
-Clone the pinned verifier as described in research/README.md. Run its public ACVP benchmark only in the local Forge VM. No real funds are required. A local Anvil chain would use chain ID 31337; a staging network must have its own manifests and verified RPC. Elysium testnet uses 99801 and must never inherit mainnet addresses.
+Clone the pinned verifier as described in research/README.md. Run public ACVP and local vault integration tests in Forge and Anvil. The local vault demonstration uses chain ID 99901 without broadcasting to mainnet. Elysium testnet uses 99801 and must not inherit mainnet addresses.
 
 ## Mainnet release checklist
 

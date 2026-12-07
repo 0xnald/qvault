@@ -884,12 +884,6 @@ small {
   font-size: 13px;
   margin-bottom: 20px;
 }
-.waitlist-note {
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.5;
-  margin: 0 0 18px;
-}
 .dialog-close {
   position: absolute;
   right: 14px;
@@ -2667,4 +2661,33 @@ kbd {
   font:
     10px "Geist Mono",
     monospace;
+}
+.vault-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.vault-action-card {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.12);
+}
+.vault-action-card h3 { margin: 0 0 18px; }
+.vault-action-card .muted { font-size: 12px; overflow-wrap: anywhere; }
+.amount-control { display: flex; align-items: stretch; }
+.amount-control input { min-width: 0; flex: 1; }
+.amount-control button {
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  color: var(--accent);
+  background: var(--surface);
+  cursor: pointer;
+}
+@media (max-width: 820px) {
+  .vault-action-grid { grid-template-columns: 1fr; }
 }

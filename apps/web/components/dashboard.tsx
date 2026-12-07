@@ -1,24 +1,23 @@
 "use client";
 import Link from "next/link";
+import { useMemo, useState } from "react";
 import { useAccount, useBalance } from "wagmi";
 import { formatEther } from "viem";
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
   KeyRound,
   Activity,
   Vault,
   Info,
   ArrowRight,
 } from "lucide-react";
-import { Button } from "@qvault/ui";
 import { Lattice } from "./lattice";
 import { Onboarding } from "./onboarding";
 import { useKeys } from "./key-context";
-import { CustodyDialog } from "./custody-dialog";
+import { VaultOperations } from "./vault-operations";
 import { useMarkets, formatUsd } from "./market-ticker";
 import { NetworkTelemetry } from "./network-telemetry";
 import { MarketChart } from "./market-chart";
+import { qVaultFactory } from "../lib/factory";
 
 function WalletGas({ hypeUsd }: { hypeUsd: number | null }) {
   const { address } = useAccount();
@@ -58,15 +57,21 @@ function WalletGas({ hypeUsd }: { hypeUsd: number | null }) {
   );
 }
 export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
-  const { fingerprint, restored } = useKeys();
+  const vaultConfigured = !!qVaultFactory;
+  const { fingerprint, restored, saved } = useKeys();
   const market = useMarkets(true);
+  const [vaultUsd, setVaultUsd] = useState<number | null>(0);
+  const prices = useMemo(() => Object.fromEntries(
+    market.assets.filter((item) => ["HYPE", "USDC", "ETH", "BTC"].includes(item.symbol))
+      .map((item) => [item.symbol, item.priceUsd]),
+  ), [market.assets]);
   const hypePrice =
     market.assets.find((item) => item.symbol === "HYPE")?.priceUsd ?? null;
   return (
     <>
       <div className="page-title v2-page-title">
         <div>
-          <span className="eyebrow">ELYSIUM / PRIVATE BETA</span>
+          <span className="eyebrow">ELYSIUM MAINNET / PUBLIC APP</span>
           <h1>{vaultPage ? "My vault" : "Your vault, at a glance."}</h1>
           <p>
             {vaultPage
@@ -75,7 +80,7 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
           </p>
         </div>
         <span className="status-tag">
-          <span className="dot" /> Private beta
+          <span className="dot" /> {vaultConfigured ? "Vault access" : "Vault transactions unavailable"}
         </span>
       </div>
       <div className="dashboard-grid v2-dashboard-grid">
@@ -85,38 +90,28 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
           </div>
           <div className="valuation-topline">
             <span className="eyebrow">01 / VAULT POSITION</span>
-            <span className="status-tag">WAITLIST ACCESS</span>
+            <span className="status-tag">{vaultConfigured ? "VAULT ACCESS" : "NO DEPLOYED VAULT"}</span>
           </div>
           <div className="balance-label">
             Total vault valuation <Info size={13} />
           </div>
           <div className="balance-value mono">
-            — <small>USD</small>
+            {vaultUsd === null ? "—" : vaultUsd.toLocaleString(undefined, { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 })} <small>USD</small>
           </div>
           <div className="balance-sub">
-            No vault is deployed or connected to this public beta. Portfolio
-            value and 24-hour movement require verified onchain holdings.
+            {vaultConfigured
+              ? "Live onchain holdings valued at current USD reference prices."
+              : "No vault is deployed or connected to this app. Portfolio value and 24-hour movement require verified onchain holdings."}
           </div>
-          <div className="actions">
-            <CustodyDialog action="Deposit">
-              <Button>
-                <ArrowDownLeft size={16} /> Deposit
-              </Button>
-            </CustodyDialog>
-            <CustodyDialog action="Withdraw">
-              <Button variant="secondary">
-                <ArrowUpRight size={16} /> Withdraw
-              </Button>
-            </CustodyDialog>
-          </div>
+          <VaultOperations prices={prices} onValuationChange={setVaultUsd} />
           <div className="valuation-footer">
             <div>
               <span>ASSET ALLOCATION</span>
-              <strong>Insufficient holdings data</strong>
+              <strong>{vaultConfigured ? "HYPE · USDC · ETH · BTC" : "No assets"}</strong>
             </div>
             <div>
               <span>PORTFOLIO HISTORY</span>
-              <strong>Snapshots begin when vault access opens</strong>
+              <strong>Live onchain balances</strong>
             </div>
           </div>
         </section>
@@ -138,17 +133,19 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
           <p>
             {restored
               ? "Your encrypted backup was restored and tested on this device."
-              : "Explore ML-DSA-65 key generation and encrypted backup in a local, disposable session."}
+              : saved
+                ? "Enter your creation password to unlock this wallet's saved key."
+                : "Create an ML-DSA-44 key and save its encrypted backup for this wallet."}
           </p>
           <div className="status-row">
             <span>Local key</span>
             <span>
-              {fingerprint ? "Present this session" : "Not generated"}
+              {restored ? "Unlocked this session" : saved ? "Saved locally · locked" : fingerprint ? "Generated this session" : "Not generated"}
             </span>
           </div>
           <div className="status-row">
             <span>Vault policy</span>
-            <span>Access by waitlist</span>
+            <span>{vaultConfigured ? "Onchain available" : "Not deployed"}</span>
           </div>
           <Onboarding />
           <Link href="/app/lab" className="inline-link">
@@ -261,8 +258,7 @@ export function Dashboard({ vaultPage = false }: { vaultPage?: boolean }) {
             <Activity size={26} />
             <h3>History begins with access.</h3>
             <p>
-              Confirmed QVault transactions will appear here when vault
-              contracts and access are available.
+              Your confirmed vault transactions will appear here.
             </p>
           </div>
         </section>

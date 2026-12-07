@@ -16,45 +16,29 @@ export default function Page() {
         </Button>
       </nav>
       <main id="main" className="docs-page wrap">
-        <span className="eyebrow">PRIVATE BETA</span>
+        <span className="eyebrow">QVAULT / ELYSIUM MAINNET</span>
         <h1>Understand your next layer.</h1>
         <p>
-          QVault is exploring post-quantum authorization for asset vaults on
-          Elysium. The private beta experience lets you connect a wallet, view
-          its network gas balance, and try local key creation and encrypted
-          backup.
+          QVault uses a connected wallet and a separate ML-DSA-44 key to
+          authorize vault withdrawals on Elysium.
         </p>
 
-        <h2>Access</h2>
-        <div className="notice">
-          Deposits and withdrawals are not open through the public app. Join the
-          waitlist from the Deposit or Withdraw button to hear when access
-          opens. Do not send funds to a QVault address.
-        </div>
+        <h2>Get started</h2>
+        <p>Connect your wallet, create a local key, save and restore its encrypted backup, then create your vault. Your wallet pays network fees and submits transactions.</p>
 
-        <h2>How the two-key design works</h2>
+        <h2>Deposit</h2>
         <p>
-          Your conventional wallet connects to Elysium and pays network fees.
-          QVault is designed to require a separate post-quantum key to authorize
-          a withdrawal for a specific vault, chain, asset, recipient, amount,
-          nonce and deadline. The local key experience helps you practice making
-          and recovering an encrypted backup; it does not activate a vault.
+          Choose the native asset or enter an ERC-20 token contract, then submit an amount. Token deposits request an allowance before the deposit transaction.
         </p>
 
-        <h2>Protect your key</h2>
+        <h2>Withdraw</h2>
         <p>
-          The private key stays in your browser session. Save the encrypted
-          backup and its password separately, and test recovery before relying
-          on them. Losing both may mean losing access to a future vault. QVault
-          support cannot restore a lost key.
+          Enter the asset, amount and recipient. Your local key signs a request bound to the vault, chain, asset, recipient, amount, nonce and deadline. The vault verifies that signature onchain before transfer.
         </p>
 
-        <h2>Know the boundaries</h2>
+        <h2>Your key</h2>
         <p>
-          Post-quantum withdrawal authorization cannot protect a compromised
-          device, repair a bridge, prevent token administration, or make the
-          entire blockchain quantum-resistant. Your connected wallet and any
-          destination wallet retain their own security assumptions.
+          The private key remains in your browser session. The encrypted backup is required to restore it in a later session. QVault cannot recover the key or its backup password.
         </p>
       </main>
     </>

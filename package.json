@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:contracts": "forge test --root research --gas-report -vv",
+    "research:withdrawal": "tsx research/generate_withdrawal_vector.ts && forge test --root research --match-contract WithdrawalIntentResearchTest -vv",
+    "research:local-vault": "tsx packages/sdk/scripts/local_vault_rpc.ts",
     "benchmark": "tsx scripts/benchmark.ts",
     "network:verify": "tsx scripts/verify-network.ts",
     "format": "prettier --write .",

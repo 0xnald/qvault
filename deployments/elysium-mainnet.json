@@ -1,15 +1,21 @@
 {
   "chainId": 99901,
   "network": "Elysium Mainnet",
-  "status": "blocked-research-only",
-  "factory": null,
-  "verifier": null,
+  "status": "deployed-local-review",
+  "deployer": "0xbB0350cc19EFC1aCEc4F55507f1ABa8aa3c76c70",
+  "helper": "0xa035f8dc01c1e5e6c428a48f5ad8afd3572f6eb1",
+  "factory": "0xd96d181d60af3227885c68a25099072f7fd60a3d",
+  "verifier": "0xcc3f911efc729d89ed3c3b708eb87db32f58f5ab",
   "deploymentBlock": null,
-  "verifierCommit": null,
+  "verifierCommit": "cca262b537a5ac2ee55efb427e5c61de0308e566",
   "auditReport": null,
-  "humanAuthorization": null,
-  "compiler": null,
-  "runtimeCodeHashes": {},
+  "humanAuthorization": "User confirmed mainnet deployment in browser wallet on 2026-12-07",
+  "compiler": "solc 0.8.30, Cancun, via IR, optimizer 10000 (verifier and factory via research build)",
+  "runtimeCodeHashes": {
+    "helper": "0x4afb4435879cdf8e50474c7aab2bc3a679caed432550ad6dba64f509309a817b",
+    "verifier": "0x34c81187782353311e4d403316324dbefe3f40804ba974ce9f51750217f636fe",
+    "factory": "0xe42370402750cf6d6efbd5dc3490ab7e3e7280e60bfe24d67262dd4f8384a10b"
+  },
   "transactionHashes": [],
   "supportedTokens": []
 }

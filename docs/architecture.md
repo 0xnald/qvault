@@ -17,15 +17,15 @@ The browser, extensions, OS, dependencies and delivered JavaScript can compromis
 
 ## Custody gate
 
-There is deliberately no deployable QVault or QVaultFactory implementation yet. The specification requires a sound verification approach before custody contracts. IPQVerifier documents the proposed boundary. No accepting stub, server boolean or ECDSA substitute exists. The frontend cannot create vaults or submit deposits. Deployment tooling refuses to broadcast. Removing this gate requires a separately reviewed implementation, standardized vectors, onchain gas evidence on the target execution environment, audit and explicit release authorization.
+QVaultFactory, QVault and the pinned ML-DSA-44 verifier are deployed on Elysium mainnet. The deployment manifest records their addresses and runtime hashes. The browser app can create a vault, deposit and withdraw with local ML-DSA-44 authorization. Independent review and prepared-key registration validation remain open work; see `docs/cryptography.md`.
 
 ## Components
 
-- apps/web: Next.js pages, wallet hooks, read-only gateway, local onboarding laboratory.
+- apps/web: Next.js pages, wallet hooks, bounded read gateway, encrypted wallet backup and vault transactions.
 - packages/crypto: standard-library signing, bounded encrypted backup/import and fingerprints.
 - packages/sdk: chain definitions, strict instruction encoding, bounded event pagination.
 - packages/ui: shared logo and button primitives.
-- packages/contracts: proposed verifier interface, fail-closed research adapter tests only.
+- packages/contracts: QVault and QVaultFactory with native and exact-transfer ERC-20 deposit and ML-DSA-44 withdrawal verification.
 - scripts: reproducible network checks, offchain benchmarks and deployment preflight.
 
 No indexer or database is required before custody is enabled. Future events must be queried in bounded pages; direct token transfers and forced native transfers cannot be inferred solely from vault deposit events.

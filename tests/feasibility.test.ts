@@ -10,10 +10,9 @@ const candidate = JSON.parse(
 ) as { cases: { pk: string; signature: string }[] };
 
 describe("custody feasibility gate", () => {
-  it("records the candidate and browser parameter mismatch", () => {
-    expect(ALGORITHM).toBe("ML-DSA-65");
+  it("records the matching candidate and browser parameter set", () => {
+    expect(ALGORITHM).toBe("ML-DSA-44");
     expect((candidate.cases[0].pk.length - 2) / 2).toBe(1312);
     expect((candidate.cases[0].signature.length - 2) / 2).toBe(2420);
-    expect(ALGORITHM).not.toBe("ML-DSA-44");
   });
 });

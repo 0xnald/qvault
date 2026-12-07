@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
-import { useAccount } from "wagmi";
+import { useAccount, useReadContract } from "wagmi";
+import { vaultFactoryAbi } from "@qvault/sdk";
+import { qVaultFactory } from "../lib/factory";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,7 +22,17 @@ const schema = z
   });
 export function Onboarding() {
   const keys = useKeys();
-  const { isConnected } = useAccount();
+  const { isConnected, address } = useAccount();
+  const factory = qVaultFactory;
+  const vault = useReadContract({
+    address: factory,
+    abi: vaultFactoryAbi,
+    functionName: "vaultOf",
+    args: [address ?? "0x0000000000000000000000000000000000000000"],
+    query: { enabled: !!factory && !!address },
+  });
+  const hasVault = !!vault.data && vault.data !== "0x0000000000000000000000000000000000000000";
+  const generationBlocked = hasVault || (!!factory && !!address && (vault.isPending || vault.isError));
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -61,10 +73,10 @@ export function Onboarding() {
         <Dialog.Trigger asChild>
           <Button
             onClick={() =>
-              setStage(keys.restored ? 4 : keys.fingerprint ? 2 : 0)
+              setStage(keys.saved ? 3 : keys.fingerprint ? 2 : 0)
             }
           >
-            {keys.restored ? "Review local key" : "Explore key setup"}{" "}
+            {keys.saved ? "Unlock key" : "Explore key setup"}{" "}
             <ArrowRight size={15} />
           </Button>
         </Dialog.Trigger>
@@ -105,11 +117,13 @@ export function Onboarding() {
             <Dialog.Description>
               {
                 [
-                  "Create and test a local key during private beta. No assets move in this setup.",
-                  "ML-DSA-65 keys are generated on this device. They are held in memory and disappear when you refresh or lock the session.",
+                  "Create and test a local key. No assets move in this setup.",
+                  "ML-DSA-44 keys are generated on this device. They are held in memory and disappear when you refresh or lock the session. Earlier ML-DSA-65 backups cannot authorize this key.",
                   "Choose a long, unique password. Store the downloaded file and password separately, somewhere you control.",
-                  "Select your saved file and enter its password. A local signature challenge checks that the recovered key works.",
-                  "Your local recovery test is complete. Deposit and withdrawal access is separate and currently by waitlist.",
+                  keys.saved
+                    ? "Enter your creation password to unlock this wallet's saved key. You can also import an encrypted backup file."
+                    : "Select your encrypted backup file and enter its creation password.",
+                  "Your key is ready for vault actions in this session.",
                 ][stage]
               }
             </Dialog.Description>
@@ -121,10 +135,10 @@ export function Onboarding() {
                 </div>
                 <div className="actions">
                   {!isConnected && <WalletControl />}
-                  <Button onClick={() => setStage(1)}>
+                  {!generationBlocked && <Button onClick={() => setStage(1)}>
                     {isConnected ? "Continue" : "Try locally without a wallet"}{" "}
                     <ArrowRight size={15} />
-                  </Button>
+                  </Button>}
                 </div>
                 <button className="inline-link" onClick={() => setStage(3)}>
                   Already have a backup? Restore it
@@ -137,8 +151,7 @@ export function Onboarding() {
                   <KeyRound />
                 </div>
                 <p>
-                  No private key is uploaded or stored in browser storage. Keep
-                  this tab on a trusted device.
+                  Your encrypted key backup is saved locally after you choose a password. The unlocked key remains in memory for this session.
                 </p>
                 <label className="check-label">
                   <input
@@ -229,10 +242,12 @@ export function Onboarding() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   void run(async () => {
-                    if (!file) throw Error("Select your backup file.");
-                    if (file.size > 4096)
-                      throw Error("Backup file is too large.");
-                    await keys.restore(await file.text(), restorePassword);
+                    if (file) {
+                      if (file.size > 4096) throw Error("Backup file is too large.");
+                      await keys.restore(await file.text(), restorePassword);
+                    } else {
+                      await keys.unlock(restorePassword);
+                    }
                     setRestorePassword("");
                     setFile(null);
                     setStage(4);
@@ -240,7 +255,7 @@ export function Onboarding() {
                 }}
               >
                 <div className="field">
-                  <label htmlFor="backup-file">Encrypted backup file</label>
+                  <label htmlFor="backup-file">Encrypted backup file{keys.saved ? " (optional)" : ""}</label>
                   <input
                     id="backup-file"
                     type="file"
@@ -258,7 +273,7 @@ export function Onboarding() {
                     onChange={(e) => setRestorePassword(e.target.value)}
                   />
                 </div>
-                <Button type="submit" disabled={busy || !file}>
+                <Button type="submit" disabled={busy || (!file && !keys.saved)}>
                   {busy ? "Restoring locally…" : "Restore and test key"}
                 </Button>
               </form>
@@ -274,10 +289,7 @@ export function Onboarding() {
                 <p className="fingerprint mono" style={{ margin: "20px 0" }}>
                   {keys.fingerprint ?? "Session locked"}
                 </p>
-                <div className="notice">
-                  Next: independent onchain verification and security review.
-                  Real-value vault creation is blocked.
-                </div>
+                <div className="notice">Your key is ready for vault authorization.</div>
                 <div className="actions">
                   <Button onClick={() => close(false)}>
                     Return to dashboard

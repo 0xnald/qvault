@@ -4,6 +4,8 @@ test = "bench"
 out = "out"
 cache_path = "cache"
 libs = ["vendor/evm-ml-dsa-verifier/lib"]
+remappings = ["qvault/=../packages/contracts/src/"]
+allow_paths = ["../packages/contracts/src"]
 solc_version = "0.8.30"
 evm_version = "cancun"
 via_ir = true

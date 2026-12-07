@@ -2,7 +2,7 @@
 
 ## Scope
 
-The V2 frontend introduces a near-black design system, responsive sticky navigation, an interactive SVG lattice, a live market reference chart, Elysium RPC telemetry, and a Quantum Lab. Existing wallet connection, local ML-DSA-65 key backup, waitlist delivery, chain ID 99901, and custody gates remain in place.
+The V2 frontend introduces a near-black design system, responsive sticky navigation, an interactive SVG lattice, a live market reference chart, Elysium RPC telemetry, and a Quantum Lab. Wallet connection, local ML-DSA-44 version 2 key backup, chain ID 99901, and custody gates remain in place. The public app no longer collects waitlist email addresses.
 
 The SVG lattice is an illustrative geometric model. It does not run a quantum computation. It pauses when offscreen or when the tab is hidden and respects reduced motion. Motion is used only for the interactive authorization story transition.
 
@@ -20,9 +20,9 @@ References: [Hyperliquid info endpoint](https://hyperliquid.gitbook.io/hyperliqu
 
 The network API reads chain ID, latest block, and gas price from the configured Elysium RPC. It rejects a chain other than 99901. The UI reports latency and data freshness; it does not synthesize vault transactions or verification events.
 
-The repository contains only an IPQVerifier interface. No vault or verifier contract is implemented or deployed. Consequently, there is no verified vault address, ERC-20 allowlist, vault balance, asset allocation, portfolio history, transaction confirmations, or executable deposit/withdrawal process to read. The dashboard shows a real connected-wallet native HYPE gas balance and a reference USD estimate, clearly separate from vault holdings. Deposit and withdrawal dialogs remain waitlist forms. Transaction amount, MAX, gas estimate, recipient, and progress controls are withheld until actual contracts and token addresses are verified and custody is authorized.
+The deployed factory creates one vault per wallet on Elysium mainnet. The dashboard reads native HYPE, USDC, UETH and UBTC balances from the wallet and vault, and estimates vault USD value from live reference prices. Deposit and withdrawal forms use verified token addresses, balances and MAX controls. Withdrawal decrypts the wallet's locally saved backup with its password, checks the prepared-key hash against the vault and signs a nonce-bound request. The displayed USD value is indicative; market data is separate from onchain balances.
 
-The Quantum Lab uses disposable local ECDSA P-256 and ML-DSA-65 keys on test messages. It measures local verification time, signature size, SHA-256 digest and public-key fingerprint. It neither uses a real wallet nor simulates a real quantum attack. Keys are not exported or persisted; the ML-DSA secret is erased after the run.
+The Quantum Lab uses disposable local ECDSA P-256 and ML-DSA-44 keys on test messages. It measures local verification time, signature size, SHA-256 digest and public-key fingerprint. It neither uses a real wallet nor simulates a real quantum attack. Keys are not exported or persisted; the ML-DSA secret is erased after the run.
 
 ## Visual review
 
