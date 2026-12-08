@@ -11,7 +11,6 @@ import { Lattice } from "../components/lattice";
 import { MarketTicker } from "../components/market-ticker";
 import { AuthorizationStory } from "../components/authorization-story";
 import { LiveSignals } from "../components/live-signals";
-import { TokenAccess } from "../components/token-access";
 import { qVaultFactory } from "../lib/factory";
 export default function Landing() {
   const vaultConfigured = !!qVaultFactory;
@@ -182,7 +181,6 @@ export default function Landing() {
             ))}
           </div>
         </section>
-        <TokenAccess />
         <section className="closing wrap v2-closing">
           <span className="eyebrow">BEYOND THE QUANTUM THREAT</span>
           <h2>
